@@ -1991,8 +1991,8 @@
 
     function marcasHtml(userId, posicao) {
       const m = marcasDoUsuario(userId, posicao);
-      return (m.lider ? '<span class="seloLider" title="Líder do campeonato">1</span>' : "") +
-        (m.campeao ? '<img class="iconeCampeao" src="icone-campeao.png" alt="Campeão">' : "");
+      // No ranking só aparece o selo de líder; o ícone de campeão fica no perfil.
+      return m.lider ? '<span class="seloLider" title="Líder do campeonato">1</span>' : "";
     }
 
     // Campeonato que está selecionado na tela (com reserva, se o seletor ainda estiver vazio).
@@ -3720,6 +3720,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       }
     })();
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V33 · 28/11/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V34 · 28/11/26</footer>
 </body>
 </html>
