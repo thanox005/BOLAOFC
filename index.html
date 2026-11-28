@@ -473,6 +473,82 @@
       background: var(--verde); border-color: var(--verde); color: var(--on);
       transform: scale(1.08);
     }
+    /* perfil (esqueleto) */
+    .perfilCorpo { width: 100%; }
+    .perfilTopo { display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; }
+    .perfilAvatar { width: clamp(72px, 22vw, 116px); height: clamp(72px, 22vw, 116px); border-radius: 50%;
+      border: 3px solid var(--borda); background: var(--painel2) center/cover no-repeat; padding: 0; flex-shrink: 0; }
+    .perfilCurtir { background: transparent; color: var(--vermelho); font-size: 26px; padding: 4px 10px; border-radius: 999px; margin-left: auto; }
+    .perfilCurtir[disabled] { opacity: .35; }
+    .perfilSecao { border-top: 1px solid var(--borda); padding: 10px 0; }
+    .perfilSecao h3 { margin: 0 0 6px; font-size: 14px; }
+    .perfilMusica { display: flex; align-items: center; gap: 10px; }
+    .perfilMusica button { width: 42px; height: 42px; border-radius: 999px; padding: 0; font-size: 16px; }
+    .hGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14px, 1fr)); gap: 4px; max-width: 100%; }
+    .hCel { aspect-ratio: 1 / 1; border-radius: 3px; background: var(--painel2); border: 1px solid var(--borda); }
+    .hCel.n1 { background: #3d5a48; }
+    .hCel.n2 { background: #5f8a6b; }
+    .hCel.n3 { background: #d9a031; }
+    .hCel.n4 { background: #e8742c; }
+    .hCel.n5 { background: #ff3b1f; box-shadow: 0 0 6px rgba(255,59,31,.6); }
+    .avGrade { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; margin: 6px 0; }
+    .avItem { width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid transparent; background: var(--painel2) center/cover no-repeat; padding: 0; }
+    .avItem[aria-selected="true"] { border-color: var(--verde); }
+    /* avatar: gira ao tocar e abre a fileira lateral */
+    .avWrap { position: relative; flex-shrink: 0; }
+    .perfilAvatar.clicavel { cursor: pointer; }
+    .perfilAvatar.girando { animation: giraAv .7s ease-in-out; }
+    @keyframes giraAv { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+    .avPainel {
+      position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%);
+      display: flex; gap: 8px; padding: 8px; border-radius: 14px; z-index: 5;
+      background: var(--painel); border: 1px solid var(--borda); box-shadow: 0 12px 28px rgba(0,0,0,.3);
+      max-width: min(240px, 62vw); overflow-x: auto; animation: entraAv .3s ease;
+    }
+    @keyframes entraAv { from { opacity: 0; transform: translate(-12px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+    .avOpc { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; padding: 0;
+      background: var(--painel2) center/cover no-repeat; border: 2px solid transparent; }
+    .avOpc[aria-selected="true"] { border-color: var(--verde); }
+    /* mobile: sem o quadrado azul do toque; prévia do histórico */
+    button, .hCel, .avOpc, .perfilAvatar { -webkit-tap-highlight-color: transparent; }
+    .perfilAvatar:focus:not(:focus-visible) { outline: none; }
+    .hCel { cursor: pointer; touch-action: manipulation; }
+    .hPrevia {
+      position: fixed; transform: translate(-50%, -100%);
+      z-index: 95; padding: 10px 14px; border-radius: 12px; background: var(--painel);
+      border: 1px solid var(--borda); box-shadow: 0 10px 26px rgba(0,0,0,.3); font-size: 13px; color: var(--texto);
+      white-space: nowrap; pointer-events: none; animation: entraAv .2s ease;
+    }
+    /* sobre, lápis e ações do perfil */
+    .sobreBox { width: 100%; min-height: 96px; padding: 12px 14px; border-radius: 18px; resize: vertical;
+      border: 1px solid var(--borda); background: var(--painel2); color: var(--texto); font-size: 14px; line-height: 1.45; }
+    .sobreBox:focus { outline: none; border-color: var(--verde); }
+    .lapisWrap { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-left: auto; }
+    .perfilAcoesCol { display: flex; flex-direction: column; gap: 6px; }
+    .acaoOk, .acaoNo { width: 36px; height: 36px; border-radius: 999px; padding: 0; font-size: 17px; font-weight: 900; color: #fff; }
+    .acaoOk { background: #22c55e; }
+    .acaoNo { background: #ef4444; }
+    /* seletor de campeonato fixo no topo (vidro transparente) */
+    #barraCamp.fixadaTopo {
+      position: sticky; top: 8px; z-index: 45; margin-bottom: 12px;
+      background: color-mix(in srgb, var(--painel) 72%, transparent);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--borda); border-radius: 16px; padding: 8px 12px;
+      transition: box-shadow .25s ease, transform .25s ease;
+    }
+    #barraCamp.fixadaTopo.saltada {
+      box-shadow: 0 14px 30px rgba(0,0,0,.35);
+      transform: translateY(3px) scale(1.01);
+    }
+    /* selo de líder, ícone de campeão e nomes clicáveis no ranking */
+    .seloLider { display: inline-block; min-width: 22px; height: 22px; line-height: 18px; padding: 0 5px;
+      border-radius: 999px; background: #2563eb; border: 2px solid #d4af37; color: #ffffff;
+      font-size: 11px; font-weight: 900; text-align: center; vertical-align: middle; margin-left: 6px; }
+    .iconeCampeao { width: 22px; height: auto; vertical-align: middle; margin-left: 6px; }
+    .nomeClicavel { font-weight: 900; text-decoration: underline dotted; text-underline-offset: 3px; }
+    .seloPerfil { position: absolute; right: -4px; bottom: -4px; }
+    .avWrap .seloPerfil { z-index: 4; }
+    .iconePerfil { width: 24px; height: auto; vertical-align: middle; margin-left: 6px; }
   </style>
 </head>
 
@@ -561,7 +637,7 @@
 
     <!-- APLICATIVO -->
     <section id="telaApp" class="oculto">
-      <div class="card">
+      <div class="card" id="cartaoAdm">
         <div class="linha">
           <div>
             <div class="muted">Bem-vindo(a),</div>
@@ -574,8 +650,71 @@
         </div>
       </div>
 
+      <div class="card oculto" id="cartaoJog">
+        <div class="linha" style="margin-bottom:6px">
+          <div class="muted" id="perfilTitulo">Seu perfil</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button id="btnVoltarPerfil" type="button" class="secundario pequeno oculto">← Meu perfil</button>
+            <button id="btnSairJog" type="button" class="secundario pequeno">Sair</button>
+          </div>
+        </div>
+    <div class="perfilCorpo">
+      <div class="perfilTopo">
+        <div class="avWrap">
+          <button id="perfilAvatar" class="perfilAvatar" type="button" aria-label="Foto de perfil"></button>
+          <span id="seloPerfil" class="seloLider seloPerfil oculto">1</span>
+          <div id="avPainel" class="avPainel oculto"></div>
+        </div>
+        <div>
+          <h2 id="perfilNome" style="margin:0"></h2>
+          <img id="iconePerfil" class="iconePerfil oculto" src="icone-campeao.png" alt="Campeão">
+          <div class="muted" id="perfilCurtidas"></div>
+        </div>
+        <div class="lapisWrap">
+          <button id="btnEditarPerfil" class="secundario pequeno oculto" type="button" aria-label="Editar perfil">✏️</button>
+          <div id="perfilAcoes" class="oculto perfilAcoesCol">
+            <button id="btnSalvarPerfil" type="button" class="acaoOk" aria-label="Salvar">✓</button>
+            <button id="btnCancelarPerfil" type="button" class="acaoNo" aria-label="Cancelar">✕</button>
+          </div>
+        </div>
+        <button id="btnCurtir" class="perfilCurtir" type="button" aria-pressed="false" aria-label="Curtir">♡</button>
+      </div>
+
+      <div class="perfilSecao">
+        <h3>Títulos</h3>
+        <div class="muted">Títulos em breve.</div>
+      </div>
+
+      <div class="perfilSecao">
+        <h3>Sobre</h3>
+        <div id="perfilSobre" class="muted"></div>
+        <div id="perfilEditar" class="oculto">
+          <textarea id="perfilSobreEdit" rows="3" maxlength="200" class="sobreBox" placeholder="Conte algo sobre você"></textarea>
+          <div class="muted" style="font-size:12px;text-align:right" id="sobreContador">0/200</div>
+        </div>
+      </div>
+
+      <div class="perfilSecao oculto" id="secMusica">
+        <h3>Música</h3>
+        <div class="perfilMusica">
+          <button id="btnMusica" type="button" class="pequeno" aria-label="Tocar">▶</button>
+          <span id="perfilMusicaNome" class="muted">Sem música escolhida</span>
+        </div>
+        <audio id="audioPerfil" preload="none"></audio>
+      </div>
+
+      <div class="perfilSecao">
+        <h3>Histórico</h3>
+        <div id="perfilHistorico" class="hGrid"></div>
+        <div class="muted" id="perfilResumo" style="margin-top:8px;font-size:13px"></div>
+      </div>
+
+    </div>
+  </div>
+      </div>
+
       <div id="muralAvisos"></div>
-      <div id="barraCamp" class="card oculto">
+      <div id="barraCamp" class="card oculto barraCampFixa">
         <label style="margin:0">Campeonato
           <select id="seletorCamp" class="oculto"></select>
           <div id="campGlass" class="campGlass"></div>
@@ -741,6 +880,12 @@
               <label>URL do escudo (opcional)
                 <input id="timeEscudo" type="url" placeholder="https://...">
               </label>
+              <div class="muted" style="margin-top:6px">Tema do time (3 cores)</div>
+              <div class="grade" style="margin:6px 0 12px">
+                <label style="margin:0">1ª cor <input id="timeCor1" type="color" value="#c62828"></label>
+                <label style="margin:0">2ª cor <input id="timeCor2" type="color" value="#111111"></label>
+                <label style="margin:0">3ª cor <input id="timeCor3" type="color" value="#ffffff"></label>
+              </div>
               <button type="submit">Cadastrar time</button>
             </form>
           </div>
@@ -795,6 +940,19 @@
               <button type="button" class="pequeno secundario" id="btnConviteZap">Mensagem pronta (WhatsApp)</button>
             </div>
           </div>
+          <div style="margin:6px 0 18px;padding:12px;border:1px solid var(--borda);border-radius:14px">
+            <h3 style="margin:0 0 6px">Avatares e músicas do perfil</h3>
+            <form id="formCatPerfil">
+              <label>Avatares (um link https:// por linha)
+                <textarea id="catAvatares" rows="4" placeholder="https://..."></textarea>
+              </label>
+              <label class="oculto" id="lblMusicas">Músicas (uma por linha, formato nome;link)
+                <textarea id="catTrilhas" rows="4" placeholder="Torcida;https://..."></textarea>
+              </label>
+              <div class="botoes"><button type="submit" class="pequeno">Salvar catálogos</button></div>
+            </form>
+          </div>
+
           <div style="margin:6px 0 18px;padding:12px;border:1px solid var(--borda);border-radius:14px">
             <h3 style="margin:0 0 6px">Convite e limite de participantes</h3>
             <div class="muted" id="cfgVagas" style="margin-bottom:8px"></div>
@@ -1219,6 +1377,7 @@
       estado.usuario = resposta.usuario;
       guardar.salvar(estado.token);
       await carregar();
+      sessionStorage.removeItem("perfilInicialVisto");
       mostrarAvisoSeguranca(resposta.trocarPin);
     }
 
@@ -1232,7 +1391,239 @@
       $("modalSeguranca").classList.remove("oculto");
     }
 
-    $("btnSegOk").addEventListener("click", () => $("modalSeguranca").classList.add("oculto"));
+    /* ===== Perfil do participante (esqueleto) ===== */
+    let PERFIL = null, CAT_PERFIL = null, AUDIO_PERFIL_URL = "";
+
+    async function carregarCatalogoPerfil() {
+      if (CAT_PERFIL) return CAT_PERFIL;
+      CAT_PERFIL = await chamarServidor("listarCatalogosPerfil", estado.token);
+      return CAT_PERFIL;
+    }
+
+    function nivelDoDia(acertos, exatos) {
+      if (acertos >= 5) return "n5";
+      if (acertos >= 4) return "n4";
+      if (acertos >= 3) return "n3";
+      if (acertos >= 2) return "n2";
+      if (acertos >= 1) return "n1";
+      return "";
+    }
+
+    function renderPerfil(p) {
+      PERFIL = p;
+      const av = $("perfilAvatar");
+      av.style.backgroundImage = p.avatar ? `url("${p.avatar}")` : "none";
+      $("perfilNome").textContent = p.nome;
+      const rankCamp = ((estado.dados && estado.dados.rankings) || {})[String(campSelecionado())] || [];
+      const lider = rankCamp.length && String(rankCamp[0].usuarioId) === String(p.id);
+      const mp = marcasDoUsuario(p.id, lider ? 1 : 0);
+      $("seloPerfil").classList.toggle("oculto", !mp.lider);
+      $("iconePerfil").classList.toggle("oculto", !mp.campeao);
+      $("perfilCurtidas").textContent = "♥ " + p.curtidas + (p.curtidas === 1 ? " curtida" : " curtidas");
+
+      const bc = $("btnCurtir");
+      bc.textContent = p.euCurti ? "♥" : "♡";
+      bc.setAttribute("aria-pressed", String(p.euCurti));
+      bc.disabled = p.souEu;
+
+      $("perfilSobre").textContent = p.sobre || (p.souEu ? "Conte algo sobre você." : "Sem descrição.");
+
+      const cat = CAT_PERFIL || { trilhas: [] };
+      const tr = cat.trilhas.find(t => t.url === p.musica);
+      $("perfilMusicaNome").textContent = tr ? tr.nome : "Sem música escolhida";
+      AUDIO_PERFIL_URL = p.musica || "";
+      $("btnMusica").textContent = "▶";
+
+      const grade = p.historico || [];
+      $("perfilHistorico").innerHTML = grade.length
+        ? grade.map(h => `<div class="hCel ${nivelDoDia(h.acertos, h.exatos)}" data-txt="Rodada ${h.rodada}: ${h.acertos} acerto(s), ${h.exatos} exato(s)"></div>`).join("")
+        : '<div class="muted">Sem rodadas fechadas ainda.</div>';
+      const quentes = grade.filter(h => h.acertos >= 5).length;
+      $("perfilResumo").textContent = p.exatos + " placares exatos · " + quentes + " rodada(s) quente(s)";
+
+      $("btnEditarPerfil").classList.toggle("oculto", !p.souEu);
+      $("perfilAcoes").classList.add("oculto");
+      $("perfilAvatar").classList.toggle("clicavel", !!p.souEu);
+      fecharAvPainel();
+      $("btnCurtir").classList.toggle("oculto", !!p.souEu);
+      entrarEdicaoPerfil(false);
+    }
+
+    // Perfil dentro do cartão da tela inicial (sem popup).
+    let PERFIL_VIEW = null;
+
+    async function abrirPerfil(id) {
+      if (!estado.usuario || estado.usuario.perfil === "ADMIN") return;
+      PERFIL_VIEW = String(id);
+      const souEu = String(id) === String(estado.usuario.id);
+      $("perfilTitulo").textContent = souEu ? "Seu perfil" : "Perfil do participante";
+      $("btnVoltarPerfil").classList.toggle("oculto", souEu);
+      $("cartaoJog").classList.remove("oculto");
+      try {
+        await carregarCatalogoPerfil();
+        const p = await chamarServidor("obterPerfil", estado.token, id);
+        renderPerfil(p);
+      } catch (erro) {
+        mostrarMensagem(erro.message || "Não consegui abrir o perfil.", "erro");
+      }
+      if (!souEu) $("cartaoJog").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Mostra o cartão certo para o perfil: admin vê o painel; participante vê o próprio perfil.
+    function atualizarCartaoHome() {
+      const u = estado.usuario;
+      const ehAdm = !!u && u.perfil === "ADMIN";
+      const cAdm = $("cartaoAdm"), cJog = $("cartaoJog");
+      if (!cAdm || !cJog) return;
+      cAdm.classList.toggle("oculto", !ehAdm);
+      if (!u || ehAdm) { cJog.classList.add("oculto"); return; }
+      if (!PERFIL_VIEW) abrirPerfil(u.id);
+      else cJog.classList.remove("oculto");
+    }
+
+    $("listaRanking").addEventListener("click", e => {
+      const l = e.target.closest("[data-perfil]");
+      if (l) abrirPerfil(l.dataset.perfil);
+    });
+
+    $("btnVoltarPerfil").addEventListener("click", () => {
+      if (estado.usuario) abrirPerfil(estado.usuario.id);
+    });
+
+    $("btnSairJog").addEventListener("click", () => $("btnSair").click());
+
+    $("btnCurtir").addEventListener("click", async () => {
+      if (!PERFIL || PERFIL.souEu) return;
+      try {
+        const r = await executar("alternarCurtida", estado.token, PERFIL.id);
+        PERFIL.euCurti = r.euCurti; PERFIL.curtidas = r.curtidas;
+        renderPerfil(PERFIL);
+      } catch (erro) {}
+    });
+
+    // Prévia do quadrado do histórico: mouse em cima (PC) ou toque (celular).
+    function mostrarPreviaHist(el) {
+      document.querySelectorAll(".hPrevia").forEach(x => x.remove());
+      if (!el || !el.dataset.txt) return;
+      const r = el.getBoundingClientRect();
+      const d = document.createElement("div");
+      d.className = "hPrevia";
+      d.textContent = el.dataset.txt;
+      const meio = Math.min(Math.max(r.left + r.width / 2, 110), window.innerWidth - 110);
+      d.style.left = meio + "px";
+      d.style.top = (r.top - 8) + "px";
+      document.body.appendChild(d);
+    }
+    document.addEventListener("mouseover", e => {
+      const c = e.target.closest && e.target.closest(".hCel");
+      if (c) mostrarPreviaHist(c);
+    });
+    document.addEventListener("mouseout", e => {
+      if (e.target.closest && e.target.closest(".hCel")) mostrarPreviaHist(null);
+    });
+    document.addEventListener("click", e => {
+      const c = e.target.closest && e.target.closest(".hCel");
+      if (c) { mostrarPreviaHist(c); return; }
+      if (!e.target.closest(".hPrevia")) mostrarPreviaHist(null);
+    });
+
+    $("btnMusica").addEventListener("click", () => {
+      const a = $("audioPerfil");
+      if (!PERFIL || !PERFIL.musica) return mostrarMensagem("Esse membro ainda não escolheu música.", "erro");
+      if (a.src !== AUDIO_PERFIL_URL) a.src = AUDIO_PERFIL_URL;
+      if (a.paused) { a.play(); $("btnMusica").textContent = "❚❚"; }
+      else { a.pause(); $("btnMusica").textContent = "▶"; }
+    });
+    $("audioPerfil").addEventListener("ended", () => { $("btnMusica").textContent = "▶"; });
+
+    function entrarEdicaoPerfil(ativa) {
+      $("perfilEditar").classList.toggle("oculto", !ativa);
+      $("perfilSobre").classList.toggle("oculto", ativa);
+      $("btnEditarPerfil").classList.toggle("oculto", ativa || !(PERFIL && PERFIL.souEu));
+      $("perfilAcoes").classList.toggle("oculto", !ativa);
+    }
+
+    function atualizarContadorSobre() {
+      $("sobreContador").textContent = $("perfilSobreEdit").value.length + "/200";
+    }
+    $("perfilSobreEdit").addEventListener("input", atualizarContadorSobre);
+
+    $("btnEditarPerfil").addEventListener("click", () => {
+      $("perfilSobreEdit").value = PERFIL.sobre || "";
+      atualizarContadorSobre();
+      entrarEdicaoPerfil(true);
+    });
+
+    $("btnCancelarPerfil").addEventListener("click", () => entrarEdicaoPerfil(false));
+
+    // Clique na bolinha: gira e, ao terminar, abre a fileira de avatares ao lado.
+    $("perfilAvatar").addEventListener("click", e => {
+      e.stopPropagation();
+      if (!PERFIL || !PERFIL.souEu) return;
+      const av = $("perfilAvatar");
+      if (av.classList.contains("girando")) return;
+      if (!$("avPainel").classList.contains("oculto")) { fecharAvPainel(); return; }
+      av.classList.add("girando");
+      av.addEventListener("animationend", () => {
+        av.classList.remove("girando");
+        abrirAvPainel();
+      }, { once: true });
+    });
+
+    function abrirAvPainel() {
+      const cat = CAT_PERFIL || { avatares: [] };
+      const painel = $("avPainel");
+      painel.innerHTML = cat.avatares.length
+        ? cat.avatares.map(u => `<button type="button" class="avOpc" data-av="${textoSeguro(u)}"
+            aria-selected="${u === PERFIL.avatar}" style="background-image:url('${textoSeguro(u)}')"
+            aria-label="Escolher este avatar"></button>`).join("")
+        : '<div class="muted" style="padding:6px">Nenhum avatar cadastrado ainda.</div>';
+      painel.classList.remove("oculto");
+    }
+
+    function fecharAvPainel() {
+      $("avPainel").classList.add("oculto");
+    }
+
+    $("avPainel").addEventListener("click", async e => {
+      e.stopPropagation();
+      const b = e.target.closest("[data-av]");
+      if (!b || !PERFIL) return;
+      try {
+        await executar("salvarPerfil", estado.token, b.dataset.av, PERFIL.sobre || "", PERFIL.musica || "");
+        fecharAvPainel();
+        mostrarMensagem("Avatar trocado.", "ok");
+        await abrirPerfil(PERFIL.id);
+      } catch (erro) {}
+    });
+
+    // Tocar fora da fileira fecha ela.
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".avWrap")) fecharAvPainel();
+    });
+
+    $("btnSalvarPerfil").addEventListener("click", async () => {
+      try {
+        await executar("salvarPerfil", estado.token, PERFIL.avatar || "",
+          $("perfilSobreEdit").value, PERFIL.musica || "");
+        mostrarMensagem("Perfil salvo.", "ok");
+        entrarEdicaoPerfil(false);
+        await abrirPerfil(PERFIL.id);
+      } catch (erro) {}
+    });
+
+    $("formCatPerfil").addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        await executar("definirCatalogosPerfil", estado.token, $("catAvatares").value, $("catTrilhas").value);
+        CAT_PERFIL = null;
+        mostrarMensagem("Catálogos salvos.", "ok");
+      } catch (erro) {}
+    });
+
+    $("btnSegOk").addEventListener("click", () => {
+      $("modalSeguranca").classList.add("oculto");
+    });
     $("btnSegConta").addEventListener("click", () => {
       $("modalSeguranca").classList.add("oculto");
       document.querySelector('.abaBotao[data-aba="conta"]').click();
@@ -1410,7 +1801,7 @@
             </div>
             <div class="confronto">
               <div class="time">
-                ${escudoHtml(j.escudoMandante)}<span class="sigla">${textoSeguro(j.mandanteSigla)}</span>
+                ${escudoHtml(j.escudoMandante)}<span class="sigla">${textoSeguro(j.mandanteSigla)}</span>${paletaHtml(j.corMandante)}
                 ${textoSeguro(j.mandante)}
               </div>
               <div>
@@ -1429,7 +1820,7 @@
                     </div>`}
               </div>
               <div class="time">
-                ${escudoHtml(j.escudoVisitante)}<span class="sigla">${textoSeguro(j.visitanteSigla)}</span>
+                ${escudoHtml(j.escudoVisitante)}<span class="sigla">${textoSeguro(j.visitanteSigla)}</span>${paletaHtml(j.corVisitante)}
                 ${textoSeguro(j.visitante)}
               </div>
             </div>
@@ -1443,6 +1834,15 @@
       }).join("");
 
       atualizarBarra();
+    }
+
+    // Bolinhas com as 3 cores do time (tema).
+    function paletaHtml(cores) {
+      const lista = String(cores || "").split(",").filter(Boolean);
+      if (!lista.length) return "";
+      return '<span style="display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle">' +
+        lista.map(c => '<i style="width:9px;height:9px;border-radius:50%;background:' + textoSeguro(c) +
+          ';display:inline-block;border:1px solid var(--borda)"></i>').join("") + "</span>";
     }
 
     function pontosFront(p, j) {
@@ -1504,19 +1904,68 @@
       box.classList.remove("oculto");
     }
 
+    // Ao rolar: o seletor fica fixo no topo e ganha a elevação quando está grudado.
+    (function () {
+      const barra = document.getElementById("barraCamp");
+      if (!barra) return;
+      barra.classList.add("fixadaTopo");
+      const atualizar = () => {
+        const r = barra.getBoundingClientRect();
+        barra.classList.toggle("saltada", r.top <= 9.5 && !barra.classList.contains("oculto"));
+      };
+      let agendado = false;
+      const aoRolar = () => {
+        if (agendado) return;
+        agendado = true;
+        requestAnimationFrame(() => { agendado = false; atualizar(); });
+        clearTimeout(aoRolar.t);
+        aoRolar.t = setTimeout(atualizar, 160);
+      };
+      window.addEventListener("scroll", aoRolar, { passive: true });
+      window.addEventListener("resize", atualizar);
+      atualizar();
+    })();
+
+    // Selo de líder (1º do ranking) e ícone de campeão final (definido no Hall), no campeonato selecionado.
+    function marcasDoUsuario(userId, posicao) {
+      const camp = campSelecionado();
+      const h = ((estado.dados && estado.dados.config && estado.dados.config.hallCampeoes) || {})[String(camp)] || {};
+      const campeao = !!(h.campeao && String(h.campeao.id) === String(userId));
+      const lider = posicao === 1;
+      return { lider: lider, campeao: campeao };
+    }
+
+    function marcasHtml(userId, posicao) {
+      const m = marcasDoUsuario(userId, posicao);
+      return (m.lider ? '<span class="seloLider" title="Líder do campeonato">1</span>' : "") +
+        (m.campeao ? '<img class="iconeCampeao" src="icone-campeao.png" alt="Campeão">' : "");
+    }
+
+    // Campeonato que está selecionado na tela (com reserva, se o seletor ainda estiver vazio).
+    function campSelecionado() {
+      const sel = $("seletorCamp");
+      if (sel && sel.value) return sel.value;
+      if (estado.camp) return estado.camp;
+      const c = estado.dados && estado.dados.campeonatos && estado.dados.campeonatos[0];
+      return c ? c.id : "";
+    }
+
     // Hall da Fama: membros veem só quando o admin ativa; admin sempre vê (com aviso).
     // Pódio do Hall da Fama: taça para o campeão, medalha para o vice (desenho próprio, em SVG).
     function atualizarHall() {
       const d = estado.dados, u = estado.usuario;
       if (!d || !u || !$("boxHall")) return;
       const ehAdm = u.perfil === "ADMIN";
-      const ativo = !!(d.config && d.config.hallAtivo);
+      const ativo = !!(d.config && d.config.hallAtivos && d.config.hallAtivos[String(campSelecionado())]);
       $("boxHall").classList.toggle("oculto", !(ativo || ehAdm));
       $("tagHall").classList.toggle("oculto", ativo || !ehAdm);
       const b = $("btnHallAtivo");
-      if (b) b.textContent = ativo ? "Desativar Hall da Fama" : "Ativar Hall da Fama";
+      if (b) {
+        const nomeCamp = ((d.campeonatos || []).find(c => String(c.id) === String(campSelecionado())) || {}).nome || "";
+        b.textContent = (ativo ? "Desativar" : "Ativar") + " Hall da Fama" + (nomeCamp ? " · " + nomeCamp : "");
+      }
 
-      const camp = estado.camp;
+      const camp = campSelecionado();
       const h = ((d.config && d.config.hallCampeoes) || {})[String(camp)] || {};
       renderHallPodio(h);
 
@@ -1578,7 +2027,7 @@
 
 
     $("btnHallSalvar").addEventListener("click", async () => {
-      const camp = estado.camp;
+      const camp = campSelecionado();
       const c = $("hallCampeao").value, v = $("hallVice").value, t3 = $("hallTerceiro").value;
       const ids = [c, v, t3].filter(Boolean);
       if (new Set(ids).size !== ids.length) return mostrarMensagem("Cada posição precisa de uma pessoa diferente.", "erro");
@@ -1590,10 +2039,11 @@
     });
 
     $("btnHallAtivo") && $("btnHallAtivo").addEventListener("click", async () => {
-      const atual = !!(estado.dados.config && estado.dados.config.hallAtivo);
+      const campAtual = campSelecionado();
+      const atual = !!(estado.dados.config && estado.dados.config.hallAtivos && estado.dados.config.hallAtivos[String(campAtual)]);
       if (!atual && !confirm("Mostrar o Hall da Fama para todos os membros?")) return;
       try {
-        await executar("definirHallDaFama", estado.token, !atual);
+        await executar("definirHallDaFama", estado.token, !atual, campAtual);
         await atualizarDadosSemBloqueio();
         mostrarMensagem(!atual ? "Hall da Fama visível para os membros." : "Hall da Fama oculto.", "ok");
       } catch (erro) {}
@@ -1615,6 +2065,7 @@
     }
 
     function atualizarBarra() {
+      atualizarCartaoHome();
       atualizarLembrete();
       atualizarAvisoPendentes();
       atualizarHall();
@@ -1770,9 +2221,9 @@
 
       const medalha = p => ["🥇", "🥈", "🥉"][p - 1] || "";
       $("listaRanking").innerHTML = ranking.map(r => `
-        <div class="linha ${r.posicao <= 3 && r.pontos > 0 ? "podio" : ""}">
+        <div class="linha ${r.posicao <= 3 && r.pontos > 0 ? "podio" : ""}" data-perfil="${textoSeguro(r.usuarioId)}" style="cursor:pointer">
           <div>
-            <strong>${r.posicao <= 3 && r.pontos > 0 ? `<span class="medalha">${medalha(r.posicao)}</span>` : ""}${r.posicao}º — ${textoSeguro(r.nome)}</strong>
+            <strong>${r.posicao <= 3 && r.pontos > 0 ? `<span class="medalha">${medalha(r.posicao)}</span>` : ""}${r.posicao}º — <span class="nomeClicavel">${textoSeguro(r.nome)}</span>${marcasHtml(r.usuarioId, r.posicao)}</strong>
             <div class="muted">${r.exatos} placar(es) exato(s)</div>
           </div>
           <div style="text-align:right">
@@ -1957,6 +2408,11 @@
 
       document.querySelectorAll(".abaBotao").forEach(b =>
         b.classList.toggle("ativa", b.dataset.aba === nome));
+      // Trocar de aba volta para o próprio perfil no cartão inicial.
+      if (estado.usuario && estado.usuario.perfil !== "ADMIN" &&
+          PERFIL_VIEW && PERFIL_VIEW !== String(estado.usuario.id)) {
+        abrirPerfil(estado.usuario.id);
+      }
       atualizarBarra();
     }
 
@@ -2087,7 +2543,8 @@
 
       try {
         await executar("cadastrarTime", estado.token,
-          $("timeNome").value, $("timeSigla").value, $("timeEscudo").value);
+          $("timeNome").value, $("timeSigla").value, $("timeEscudo").value,
+          [$("timeCor1").value, $("timeCor2").value, $("timeCor3").value].join(","));
         $("formTime").reset();
         await atualizarDadosSemBloqueio();
         mostrarMensagem("Time cadastrado.", "ok");
@@ -2392,9 +2849,9 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
         <div class="jogoTopo"><span>${textoSeguro(q.dia)} · ${textoSeguro(q.hora)}</span>
           <span class="tag">${enc ? j.golsMandante + " × " + j.golsVisitante : "sem resultado"}</span></div>
         <div class="confronto">
-          <div class="time">${escudoHtml(j.escudoMandante)}<span class="sigla">${textoSeguro(j.mandanteSigla)}</span></div>
+          <div class="time">${escudoHtml(j.escudoMandante)}<span class="sigla">${textoSeguro(j.mandanteSigla)}</span>${paletaHtml(j.corMandante)}</div>
           <div class="muted">×</div>
-          <div class="time">${escudoHtml(j.escudoVisitante)}<span class="sigla">${textoSeguro(j.visitanteSigla)}</span></div>
+          <div class="time">${escudoHtml(j.escudoVisitante)}<span class="sigla">${textoSeguro(j.visitanteSigla)}</span>${paletaHtml(j.corVisitante)}</div>
         </div>
         <div class="botoes"><button type="button" class="secundario pequeno" data-editar="${textoSeguro(j.id)}">Editar</button></div>
       </article>`;
@@ -3209,6 +3666,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       }
     })();
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V17 · 26/11/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V31 · 28/11/26</footer>
 </body>
 </html>
