@@ -568,15 +568,6 @@
     .seloPerfil { position: absolute; right: -4px; bottom: -4px; }
     .avWrap .seloPerfil { z-index: 4; }
     .iconePerfil { width: 24px; height: auto; vertical-align: middle; margin-left: 6px; }
-    /* destaque do avatar (primeira vez) */
-    .perfilAvatar.destaque { animation: pulsaAv 1.6s ease-in-out infinite; }
-    @keyframes pulsaAv {
-      0% { box-shadow: 0 0 0 0 rgba(34,197,94,.6); }
-      70% { box-shadow: 0 0 0 12px rgba(34,197,94,0); }
-      100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
-    }
-    .dicaAvatar { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
-      white-space: nowrap; font-size: 11px; font-weight: 800; color: var(--verde); }
   </style>
 </head>
 
@@ -691,7 +682,6 @@
         <div class="avWrap">
           <button id="perfilAvatar" class="perfilAvatar" type="button" aria-label="Foto de perfil"></button>
           <span id="seloPerfil" class="seloLider seloPerfil oculto">1</span>
-          <div id="dicaAvatar" class="dicaAvatar oculto">Toque para escolher seu avatar</div>
           <div id="avPainel" class="avPainel oculto"></div>
         </div>
         <div>
@@ -710,18 +700,8 @@
       </div>
 
       <div class="perfilSecao">
-        <h3>Time do coração</h3>
-        <div id="timeCoracaoTxt"></div>
-        <div id="timeCoracaoEscolha" class="oculto" style="margin-top:8px">
-          <select id="selTimeCoracao" style="width:100%"></select>
-          <div class="botoes"><button type="button" id="btnTimeCoracao" class="pequeno">Confirmar escolha</button></div>
-          <div class="muted" style="font-size:12px">Essa escolha é definitiva.</div>
-        </div>
-      </div>
-
-      <div class="perfilSecao">
         <h3>Títulos</h3>
-        <div id="perfilTitulos" class="muted"></div>
+        <div class="muted">Títulos em breve.</div>
       </div>
 
       <div class="perfilSecao">
@@ -763,7 +743,7 @@
       <nav class="abas">
         <button class="abaBotao ativa" data-aba="jogos">⚽ Jogos</button>
         <button class="abaBotao" data-aba="ranking">🏆 Ranking</button>
-        <button class="abaBotao oculto" data-aba="meus">📝 Palpites</button>
+        <button class="abaBotao" data-aba="meus">📝 Palpites</button>
         <button class="abaBotao" data-aba="p2p">🎮 P2P</button>
         <button class="abaBotao" data-aba="conta">👤 Conta</button>
         <button class="abaBotao oculto" id="abaAdmin" data-aba="admin">⚙️ Admin</button>
@@ -797,7 +777,6 @@
             <button id="btnCopiarRanking" class="secundario pequeno noPrint">📋 Copiar ranking</button>
             <button id="btnModoPrint" class="secundario pequeno noPrint">📸 Modo print</button>
           </div>
-          <div class="muted" style="font-size:12px;margin:4px 0 8px">👆 Toque no nome de um membro para ver o perfil dele</div>
           <div id="listaRanking"></div>
           <div id="boxHall" class="card oculto" style="margin-top:14px">
             <div class="linha">
@@ -815,18 +794,6 @@
               <label>Terceiro
                 <select id="hallTerceiro"></select>
               </label>
-              <div style="margin-top:12px;border-top:1px solid var(--borda);padding-top:10px">
-                <div class="muted" style="margin-bottom:6px">Melhor da rodada</div>
-                <div class="grade">
-                  <label style="margin:0">Rodada <input id="mrRodada" type="number" min="1" value="38"></label>
-                  <div style="display:flex;align-items:flex-end"><button type="button" id="btnTopRodada" class="secundario pequeno">Ver top da rodada</button></div>
-                </div>
-                <div id="mrLista" class="muted" style="font-size:13px;margin:6px 0"></div>
-                <label>Marcar como melhor da rodada
-                  <select id="mrUsuario"></select>
-                </label>
-                <div class="botoes"><button type="button" id="btnSalvarMelhorRod" class="pequeno">Salvar melhor da rodada</button></div>
-              </div>
               <div class="botoes"><button type="button" id="btnHallSalvar" class="pequeno">Salvar campeão e vice</button></div>
             </div>
           </div>
@@ -908,7 +875,6 @@
           <button class="tile" data-adm="jogos">⚽<b>Jogos</b><small>cadastrar, editar, excluir</small></button>
           <button class="tile" data-adm="resultados">🏁<b>Resultados</b><small>lançar placar</small></button>
           <button class="tile" data-adm="times">🛡️<b>Times</b><small>adicionar e editar</small></button>
-          <button class="tile" data-adm="titulos">🏅<b>Títulos</b><small>criar, conceder, remover</small></button>
           <button class="tile" data-adm="participantes">👥<b>Participantes</b><small>contas e palpites</small></button>
           <button class="tile" data-adm="pagamentos">💰<b>Pagamentos</b><small>controle da entrada</small></button>
           <button class="tile" data-adm="avisos">📢<b>Avisos</b><small>mural para todos</small></button>
@@ -922,54 +888,6 @@
 
         <div class="grade">
           <div class="card">
-          <h3>Títulos do bolão</h3>
-          <form id="formTitulo">
-            <label>Nome do título
-              <input id="tituloNome" maxlength="40" required placeholder="Ex.: Artilheiro da Final">
-            </label>
-            <label>Quem recebe
-              <select id="tituloCriterio">
-                <option value="todos">Todos os membros</option>
-                <option value="campeao">Campeão (pódio)</option>
-                <option value="vice">Vice (pódio)</option>
-                <option value="terceiro">Terceiro (pódio)</option>
-                <option value="rodada">Melhor da rodada</option>
-                <option value="coracao">Time do coração</option>
-                <option value="manual" selected>Manual (escolho quem recebe)</option>
-              </select>
-            </label>
-            <div class="botoes">
-              <button type="submit" id="btnSalvarTitulo" class="pequeno">Criar título</button>
-              <button type="button" id="btnCancelarTitulo" class="secundario pequeno oculto">Cancelar edição</button>
-            </div>
-          </form>
-          <div id="titulosLista" style="margin-top:12px"></div>
-        </div>
-
-        <div class="card">
-          <h3>Conceder títulos</h3>
-          <form id="formConceder">
-            <label>Título
-              <select id="concTitulo" required></select>
-            </label>
-            <label>Campeonato (opcional)
-              <select id="concCamp"></select>
-            </label>
-            <label>Rodada (opcional)
-              <input id="concRodada" type="number" min="1">
-            </label>
-            <label>Membros
-              <select id="concMembros" multiple size="5"></select>
-            </label>
-            <label style="display:flex;gap:8px;align-items:center">
-              <input type="checkbox" id="concTodos" style="width:auto"> Todos os membros
-            </label>
-            <div class="botoes"><button type="submit" class="pequeno">Conceder</button></div>
-          </form>
-          <div id="concLista" style="margin-top:12px"></div>
-        </div>
-
-        <div class="card">
           <h3>Vincular times ao site</h3>
           <p class="muted">Liga cada time do bolão ao time certo do site (Brasileirão). Você confere antes de salvar.</p>
           <button type="button" id="btnPuxarTimes" class="pequeno">Puxar times do site</button>
@@ -1034,9 +952,6 @@
             </label>
             <label>Novo nome
               <input id="campEditNome" placeholder="Nome do campeonato" required>
-            </label>
-            <label>Título padrão do campeão
-              <select id="campEditTitulo"></select>
             </label>
             <div class="botoes"><button type="submit" class="pequeno">Salvar nome</button></div>
           </form>
@@ -1517,7 +1432,7 @@
       guardar.salvar(estado.token);
       await carregar();
       sessionStorage.removeItem("perfilInicialVisto");
-
+      mostrarAvisoSeguranca(resposta.trocarPin);
     }
 
     // Aviso de segurança a cada login: prazo para trocar a senha (PIN).
@@ -1566,31 +1481,6 @@
       bc.disabled = p.souEu;
 
       $("perfilSobre").textContent = p.sobre || (p.souEu ? "Conte algo sobre você." : "Sem descrição.");
-
-      const primeiraVez = !!p.souEu && !p.avatar;
-      $("perfilAvatar").classList.toggle("destaque", primeiraVez);
-      $("dicaAvatar").classList.toggle("oculto", !primeiraVez);
-
-      const tc = p.timeCoracao;
-      if (tc) {
-        $("timeCoracaoTxt").innerHTML = `<div class="linha" style="padding:6px 0;gap:10px">
-          <span style="display:flex;align-items:center;gap:8px">${escudoHtml(tc.escudo)} <strong>${textoSeguro(tc.nome)}</strong></span>
-          ${paletaHtml(tc.cores)}</div>`;
-        $("timeCoracaoEscolha").classList.add("oculto");
-      } else if (p.podeEscolherTime) {
-        $("timeCoracaoTxt").innerHTML = '<span class="muted">Escolha seu time do coração (uma única vez).</span>';
-        const times = (estado.dados && estado.dados.times) || [];
-        $("selTimeCoracao").innerHTML = '<option value="">— escolha um time —</option>' +
-          times.map(t => `<option value="${textoSeguro(t.id)}">${textoSeguro(t.nome)}</option>`).join("");
-        $("timeCoracaoEscolha").classList.remove("oculto");
-      } else {
-        $("timeCoracaoTxt").innerHTML = '<span class="muted">Ainda não escolhido.</span>';
-        $("timeCoracaoEscolha").classList.add("oculto");
-      }
-      const tits = p.titulos || [];
-      $("perfilTitulos").innerHTML = tits.length
-        ? tits.map(t => `<span class="tag" style="margin:3px 4px 3px 0;display:inline-block">${textoSeguro(t.nome)}</span>`).join("")
-        : '<span class="muted">Nenhum título ainda.</span>';
 
       const cat = CAT_PERFIL || { trilhas: [] };
       const tr = cat.trilhas.find(t => t.url === p.musica);
@@ -1727,18 +1617,6 @@
     });
 
     $("btnCancelarPerfil").addEventListener("click", () => entrarEdicaoPerfil(false));
-
-    $("btnTimeCoracao").addEventListener("click", async () => {
-      const id = $("selTimeCoracao").value;
-      if (!id) return mostrarMensagem("Escolha um time.", "erro");
-      const t = ((estado.dados && estado.dados.times) || []).find(x => String(x.id) === id);
-      if (!confirm("Confirmar " + (t ? t.nome : "este time") + " como seu time do coração? Essa escolha não pode ser alterada.")) return;
-      try {
-        await executar("salvarTimeCoracao", estado.token, id);
-        mostrarMensagem("Time do coração definido.", "ok");
-        await abrirPerfil(estado.usuario.id, true);
-      } catch (erro) {}
-    });
 
     // Clique na bolinha: gira e, ao terminar, abre a fileira de avatares ao lado.
     $("perfilAvatar").addEventListener("click", e => {
@@ -2160,7 +2038,6 @@
         $("hallCampeao").innerHTML = '<option value="">—</option>' + opc;
         $("hallVice").innerHTML = '<option value="">—</option>' + opc;
         $("hallTerceiro").innerHTML = '<option value="">—</option>' + opc;
-        $("mrUsuario").innerHTML = '<option value="">— remover marcação —</option>' + opc;
       }
       if (ehAdm) {
         $("hallCampeao").value = h.campeao ? h.campeao.id : "";
@@ -2186,36 +2063,21 @@
       </svg>`;
     }
 
-    const ROTULO_CRITERIO = {todos:"Todos os membros", campeao:"Campeão (pódio)", vice:"Vice (pódio)", terceiro:"Terceiro (pódio)", rodada:"Melhor da rodada", coracao:"Time do coração", manual:"Manual"};
-
     function renderHallPodio(h) {
-      const ehAdm = !!(estado.usuario && estado.usuario.perfil === "ADMIN");
-      const cat = (estado.dados && estado.dados.titulosCatalogo) || [];
-      const tit = h.titulos || {};
-      const nomeTit = id => { const t = cat.find(x => String(x.id) === String(id)); return t ? t.nome : ""; };
       const taca = `<img src="trofeu.png" alt="Taça de campeão" width="118" style="display:block;margin:0 auto;height:auto;max-width:100%" onerror="this.style.display='none'">`;
 
       const colunas = [
-        { pos: "vice", p: h.vice, cor: "prata", num: 2, altura: 58, fundo: "linear-gradient(180deg,#E4E8EE,#AEB6C4)", rotulo: "Vice", medalha: true },
-        { pos: "campeao", p: h.campeao, cor: "ouro", num: 1, altura: 96, fundo: "linear-gradient(180deg,#F7E7A6,#C9A24A)", rotulo: "Campeão", medalha: false },
-        { pos: "terceiro", p: h.terceiro, cor: "bronze", num: 3, altura: 40, fundo: "linear-gradient(180deg,#E9B48A,#A8673A)", rotulo: "Terceiro", medalha: true }
+        { p: h.vice, cor: "prata", num: 2, altura: 58, fundo: "linear-gradient(180deg,#E4E8EE,#AEB6C4)", rotulo: "Vice", medalha: true },
+        { p: h.campeao, cor: "ouro", num: 1, altura: 96, fundo: "linear-gradient(180deg,#F7E7A6,#C9A24A)", rotulo: "Campeão", medalha: false },
+        { p: h.terceiro, cor: "bronze", num: 3, altura: 40, fundo: "linear-gradient(180deg,#E9B48A,#A8673A)", rotulo: "Terceiro", medalha: true }
       ];
-      const blocos = colunas.map(c => {
-        const escolha = ehAdm
-          ? `<select class="tituloPos" data-pos="${c.pos}" aria-label="Título do ${c.rotulo}" style="max-width:160px;font-size:12px;margin-top:4px">
-               <option value="">— sem título —</option>
-               ${cat.map(t => `<option value="${textoSeguro(t.id)}" ${String(tit[c.pos]) === String(t.id) ? "selected" : ""}>${textoSeguro(t.nome)}</option>`).join("")}
-             </select>`
-          : (tit[c.pos] ? `<div class="tag" style="font-size:11px;margin-top:4px">${textoSeguro(nomeTit(tit[c.pos]))}</div>` : "");
-        return `
+      const blocos = colunas.map(c => `
         <div class="col">
           ${c.medalha && c.p ? medalhaHall(c.cor, c.num) : ""}
           <div style="font-size:16px;font-weight:500;color:var(--text-primary);text-align:center;">${c.p ? textoSeguro(c.p.nome) : "—"}</div>
           <div style="font-size:12px;color:var(--text-secondary);">${c.rotulo}</div>
-          ${escolha}
           <div class="bloco3" style="height:${c.altura}px;background:${c.fundo};">${c.num}</div>
-        </div>`;
-      }).join("");
+        </div>`).join("");
 
       const campeaoNome = h.campeao ? textoSeguro(h.campeao.nome) : "Em aberto";
       $("hallConteudo").innerHTML =
@@ -2225,15 +2087,14 @@
         '<div class="podio3">' + blocos + '</div>';
     }
 
+
     $("btnHallSalvar").addEventListener("click", async () => {
       const camp = campSelecionado();
       const c = $("hallCampeao").value, v = $("hallVice").value, t3 = $("hallTerceiro").value;
       const ids = [c, v, t3].filter(Boolean);
       if (new Set(ids).size !== ids.length) return mostrarMensagem("Cada posição precisa de uma pessoa diferente.", "erro");
       try {
-        const tt = {};
-        document.querySelectorAll("#hallConteudo .tituloPos").forEach(sel => { tt[sel.dataset.pos] = sel.value; });
-        await executar("definirCampeaoHall", estado.token, camp, c, v, t3, tt.campeao || "", tt.vice || "", tt.terceiro || "");
+        await executar("definirCampeaoHall", estado.token, camp, c, v, t3);
         await atualizarDadosSemBloqueio();
         mostrarMensagem("Campeão e vice salvos.", "ok");
       } catch (erro) {}
@@ -2575,7 +2436,6 @@
       selEd.innerHTML = campsEd.map(c => `<option value="${textoSeguro(c.id)}">${textoSeguro(c.nome)}</option>`).join("");
       selEd.value = campsEd.some(c => String(c.id) === anteriorEd) ? anteriorEd : (campsEd[0] ? campsEd[0].id : "");
       if (!$("campEditNome").value && campsEd[0]) $("campEditNome").value = campsEd[0].nome;
-      atualizarTitulosAdm();
       desenharPalpitesAdmin();
       atualizarConviteBackup();
       atualizarStatusBackup();
@@ -2761,24 +2621,6 @@
         $("boxVinculo").innerHTML = linhasVinculo();
         $("boxVinculo").classList.remove("oculto");
         $("acoesVinculo").classList.remove("oculto");
-      } catch (erro) {}
-    });
-
-    $("btnTopRodada").addEventListener("click", async () => {
-      try {
-        const r = await executar("topDaRodada", estado.token, campSelecionado(), $("mrRodada").value);
-        const lista = r.top || [];
-        $("mrLista").innerHTML = lista.length
-          ? lista.map((p, i) => `${i + 1}º ${textoSeguro(p.nome)} — ${p.pts} pts (${p.exatos} exatos)`).join("<br>")
-          : "Nenhum jogo encerrado nessa rodada.";
-        if (lista.length) $("mrUsuario").value = lista[0].id;
-      } catch (erro) {}
-    });
-
-    $("btnSalvarMelhorRod").addEventListener("click", async () => {
-      try {
-        await executar("definirMelhorRodada", estado.token, campSelecionado(), $("mrRodada").value, $("mrUsuario").value);
-        mostrarMensagem("Melhor da rodada salvo.", "ok");
       } catch (erro) {}
     });
 
@@ -3252,118 +3094,9 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       } catch (erro) {}
     });
 
-    /* ===== Títulos (admin) ===== */
-    const ROTULO_CRIT = {todos:"Todos os membros", campeao:"Campeão (pódio)", vice:"Vice (pódio)", terceiro:"Terceiro (pódio)", rodada:"Melhor da rodada", coracao:"Time do coração", manual:"Manual"};
-    let TITULO_EDIT = "";
-
-    function atualizarTitulosAdm() {
-      const d = estado.dados || {};
-      const cat = d.titulosCatalogo || [];
-      const opts = cat.map(t => `<option value="${textoSeguro(t.id)}">${textoSeguro(t.nome)}</option>`).join("");
-      const campTit = $("campEditTitulo").value;
-      $("campEditTitulo").innerHTML = '<option value="">— nenhum —</option>' + opts;
-      $("campEditTitulo").value = campTit;
-      $("concTitulo").innerHTML = opts;
-      $("concCamp").innerHTML = '<option value="">— qualquer —</option>' +
-        (d.campeonatos || []).map(c => `<option value="${textoSeguro(c.id)}">${textoSeguro(c.nome)}</option>`).join("");
-      const mem = Array.from($("concMembros").selectedOptions || []).map(o => o.value);
-      $("concMembros").innerHTML = (d.usuarios || []).filter(u => u.perfil !== "ADMIN" && u.ativo)
-        .map(u => `<option value="${textoSeguro(u.id)}" ${mem.includes(String(u.id)) ? "selected" : ""}>${textoSeguro(u.nome)}</option>`).join("");
-
-      $("titulosLista").innerHTML = cat.length ? cat.map(t => `
-        <div class="linha" style="padding:8px 0;gap:8px;flex-wrap:wrap">
-          <span><strong>${textoSeguro(t.nome)}</strong><span class="muted" style="font-size:12px"> · ${ROTULO_CRIT[t.criterio] || t.criterio}</span></span>
-          <span style="display:flex;gap:6px">
-            <button type="button" class="secundario pequeno" data-edit-titulo="${textoSeguro(t.id)}">Editar</button>
-            <button type="button" class="perigo pequeno" data-del-titulo="${textoSeguro(t.id)}">Excluir</button>
-          </span>
-        </div>`).join("") : '<div class="muted">Nenhum título cadastrado.</div>';
-
-      const conc = d.concessoes || [];
-      $("concLista").innerHTML = conc.length ? conc.map(c => `
-        <div class="linha" style="padding:6px 0;gap:8px">
-          <span>${textoSeguro(c.titulo)} → <strong>${textoSeguro(c.usuario)}</strong>
-            <span class="muted" style="font-size:12px">${c.rodada ? " · R" + textoSeguro(c.rodada) : ""} · ${textoSeguro(c.origem.indexOf("hall") === 0 ? "pódio" : "manual")}</span></span>
-          <button type="button" class="perigo pequeno" data-rem-conc="${textoSeguro(c.id)}">Remover</button>
-        </div>`).join("") : '<div class="muted">Nenhum título concedido ainda.</div>';
-    }
-
-    $("formTitulo").addEventListener("submit", async e => {
-      e.preventDefault();
-      try {
-        if (TITULO_EDIT) {
-          await executar("editarTitulo", estado.token, TITULO_EDIT, $("tituloNome").value, $("tituloCriterio").value);
-        } else {
-          await executar("criarTitulo", estado.token, $("tituloNome").value, $("tituloCriterio").value);
-        }
-        TITULO_EDIT = "";
-        $("formTitulo").reset();
-        $("btnSalvarTitulo").textContent = "Criar título";
-        $("btnCancelarTitulo").classList.add("oculto");
-        await atualizarDadosSemBloqueio();
-        mostrarMensagem("Título salvo.", "ok");
-      } catch (erro) {}
-    });
-
-    $("btnCancelarTitulo").addEventListener("click", () => {
-      TITULO_EDIT = "";
-      $("formTitulo").reset();
-      $("btnSalvarTitulo").textContent = "Criar título";
-      $("btnCancelarTitulo").classList.add("oculto");
-    });
-
-    $("titulosLista").addEventListener("click", async e => {
-      const ed = e.target.closest("[data-edit-titulo]");
-      const del = e.target.closest("[data-del-titulo]");
-      if (ed) {
-        const t = (estado.dados.titulosCatalogo || []).find(x => String(x.id) === ed.dataset.editTitulo);
-        if (!t) return;
-        TITULO_EDIT = t.id;
-        $("tituloNome").value = t.nome;
-        $("tituloCriterio").value = t.criterio;
-        $("btnSalvarTitulo").textContent = "Salvar título";
-        $("btnCancelarTitulo").classList.remove("oculto");
-        $("tituloNome").focus();
-      }
-      if (del) {
-        if (!confirm("Excluir este título? Ele sai de todos os membros que o receberam.")) return;
-        try {
-          await executar("excluirTitulo", estado.token, del.dataset.delTitulo);
-          await atualizarDadosSemBloqueio();
-          mostrarMensagem("Título excluído.", "ok");
-        } catch (erro) {}
-      }
-    });
-
-    $("formConceder").addEventListener("submit", async e => {
-      e.preventDefault();
-      const todos = $("concTodos").checked;
-      const membros = todos ? "todos" : Array.from($("concMembros").selectedOptions).map(o => o.value);
-      if (!todos && !membros.length) return mostrarMensagem("Escolha os membros ou marque Todos.", "erro");
-      try {
-        const r = await executar("concederTitulo", estado.token, $("concTitulo").value, membros,
-          $("concCamp").value, $("concRodada").value);
-        mostrarMensagem("Título concedido a " + r.concedidos + " membro(s).", "ok");
-        $("concTodos").checked = false;
-        await atualizarDadosSemBloqueio();
-      } catch (erro) {}
-    });
-
-    $("concLista").addEventListener("click", async e => {
-      const b = e.target.closest("[data-rem-conc]");
-      if (!b) return;
-      if (!confirm("Remover este título deste membro?")) return;
-      try {
-        await executar("removerConcessao", estado.token, b.dataset.remConc);
-        await atualizarDadosSemBloqueio();
-        mostrarMensagem("Título removido.", "ok");
-      } catch (erro) {}
-    });
-
     $("campEditSel").addEventListener("change", e => {
       const c = (estado.dados.campeonatos || []).find(x => String(x.id) === e.target.value);
       $("campEditNome").value = c ? c.nome : "";
-      $("campEditTitulo").value = c ? (c.tituloCampeao || "") : "";
     });
 
     $("formEditCamp").addEventListener("submit", async e => {
@@ -3371,7 +3104,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       const id = $("campEditSel").value;
       if (!id) return;
       try {
-        await executar("editarCampeonato", estado.token, id, $("campEditNome").value, $("campEditTitulo").value);
+        await executar("editarCampeonato", estado.token, id, $("campEditNome").value);
         await atualizarDadosSemBloqueio();
         mostrarMensagem("Nome do campeonato alterado.", "ok");
       } catch (erro) {}
@@ -3990,7 +3723,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
 
     /* ===== Administração em menu ===== */
     const ADM_GRUPOS = {
-      "Títulos do bolão": "titulos", "Conceder títulos": "titulos",
       "Vincular times ao site": "times", "Adicionar time": "times", "Editar time": "times",
       "Cadastrar jogo": "jogos", "Cadastrar jogos em lote": "jogos",
       "Rodadas e partidas": "jogos", "Editar ou excluir partida": "jogos",
@@ -4032,6 +3764,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       }
     })();
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.39#03 · 01/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.35 · 28/11/26</footer>
 </body>
 </html>
