@@ -701,7 +701,7 @@
 
       <div class="perfilSecao">
         <h3>Títulos</h3>
-        <div class="muted">Títulos em breve.</div>
+        <div id="perfilTitulos" class="muted"></div>
       </div>
 
       <div class="perfilSecao">
@@ -794,6 +794,18 @@
               <label>Terceiro
                 <select id="hallTerceiro"></select>
               </label>
+              <div style="margin-top:12px;border-top:1px solid var(--borda);padding-top:10px">
+                <div class="muted" style="margin-bottom:6px">Melhor da rodada</div>
+                <div class="grade">
+                  <label style="margin:0">Rodada <input id="mrRodada" type="number" min="1" value="38"></label>
+                  <div style="display:flex;align-items:flex-end"><button type="button" id="btnTopRodada" class="secundario pequeno">Ver top da rodada</button></div>
+                </div>
+                <div id="mrLista" class="muted" style="font-size:13px;margin:6px 0"></div>
+                <label>Marcar como melhor da rodada
+                  <select id="mrUsuario"></select>
+                </label>
+                <div class="botoes"><button type="button" id="btnSalvarMelhorRod" class="pequeno">Salvar melhor da rodada</button></div>
+              </div>
               <div class="botoes"><button type="button" id="btnHallSalvar" class="pequeno">Salvar campeão e vice</button></div>
             </div>
           </div>
@@ -888,6 +900,14 @@
 
         <div class="grade">
           <div class="card">
+          <h3>Vincular times ao site</h3>
+          <p class="muted">Liga cada time do bolão ao time certo do site (Brasileirão). Você confere antes de salvar.</p>
+          <button type="button" id="btnPuxarTimes" class="pequeno">Puxar times do site</button>
+          <div id="boxVinculo" class="oculto" style="margin-top:12px"></div>
+          <div class="botoes oculto" id="acoesVinculo"><button type="button" id="btnSalvarVinculo" class="pequeno">Salvar vínculos</button></div>
+        </div>
+
+        <div class="card">
             <h3>Adicionar time</h3>
             <form id="formTime">
               <label>Nome do time
@@ -1473,6 +1493,10 @@
       bc.disabled = p.souEu;
 
       $("perfilSobre").textContent = p.sobre || (p.souEu ? "Conte algo sobre você." : "Sem descrição.");
+      const tits = p.titulos || [];
+      $("perfilTitulos").innerHTML = tits.length
+        ? tits.map(t => `<span class="tag" style="margin:3px 4px 3px 0;display:inline-block">${textoSeguro(t.nome)}</span>`).join("")
+        : '<span class="muted">Nenhum título ainda.</span>';
 
       const cat = CAT_PERFIL || { trilhas: [] };
       const tr = cat.trilhas.find(t => t.url === p.musica);
@@ -2030,6 +2054,7 @@
         $("hallCampeao").innerHTML = '<option value="">—</option>' + opc;
         $("hallVice").innerHTML = '<option value="">—</option>' + opc;
         $("hallTerceiro").innerHTML = '<option value="">—</option>' + opc;
+        $("mrUsuario").innerHTML = '<option value="">— remover marcação —</option>' + opc;
       }
       if (ehAdm) {
         $("hallCampeao").value = h.campeao ? h.campeao.id : "";
@@ -2589,6 +2614,60 @@
         await atualizarDadosSemBloqueio();
         mostrarMensagem(r.total + " jogo(s) cadastrado(s)." +
           (r.ignorados ? " " + r.ignorados + " já existia(m) e foi(ram) ignorado(s)." : ""), "ok");
+      } catch (erro) {}
+    });
+
+    /* ===== Vincular times ao site ===== */
+    let VINC = null;
+
+    function linhasVinculo() {
+      return VINC.propostas.map(p => {
+        const opcoes = '<option value="">— não vincular —</option>' + VINC.siteTimes.map(t =>
+          `<option value="${textoSeguro(t.id)}" data-nome="${textoSeguro(t.nome)}" ${t.id === p.idApi ? "selected" : ""}>${textoSeguro(t.nome)}</option>`).join("");
+        const aviso = p.status === "nao_encontrado" ? " · sem sugestão" : (p.status === "duvida" ? " · conferir (duplicado)" : "");
+        return `<div class="linha" style="padding:8px 0;gap:8px;flex-wrap:wrap">
+          <span style="min-width:110px"><strong>${textoSeguro(p.sigla)}</strong> ${textoSeguro(p.nome)}<span class="muted" style="font-size:12px">${aviso}</span></span>
+          <select data-time="${textoSeguro(p.timeId)}" style="flex:1;min-width:160px">${opcoes}</select>
+        </div>`;
+      }).join("");
+    }
+
+    $("btnPuxarTimes").addEventListener("click", async () => {
+      try {
+        VINC = await executar("puxarTimesApi", estado.token);
+        $("boxVinculo").innerHTML = linhasVinculo();
+        $("boxVinculo").classList.remove("oculto");
+        $("acoesVinculo").classList.remove("oculto");
+      } catch (erro) {}
+    });
+
+    $("btnTopRodada").addEventListener("click", async () => {
+      try {
+        const r = await executar("topDaRodada", estado.token, campSelecionado(), $("mrRodada").value);
+        const lista = r.top || [];
+        $("mrLista").innerHTML = lista.length
+          ? lista.map((p, i) => `${i + 1}º ${textoSeguro(p.nome)} — ${p.pts} pts (${p.exatos} exatos)`).join("<br>")
+          : "Nenhum jogo encerrado nessa rodada.";
+        if (lista.length) $("mrUsuario").value = lista[0].id;
+      } catch (erro) {}
+    });
+
+    $("btnSalvarMelhorRod").addEventListener("click", async () => {
+      try {
+        await executar("definirMelhorRodada", estado.token, campSelecionado(), $("mrRodada").value, $("mrUsuario").value);
+        mostrarMensagem("Melhor da rodada salvo.", "ok");
+      } catch (erro) {}
+    });
+
+    $("btnSalvarVinculo").addEventListener("click", async () => {
+      const lista = Array.from(document.querySelectorAll("#boxVinculo select")).map(sel => {
+        const op = sel.options[sel.selectedIndex];
+        return { timeId: sel.dataset.time, idApi: sel.value, nomeApi: op && op.dataset ? op.dataset.nome || "" : "" };
+      }).filter(v => v.idApi);
+      if (!lista.length) return mostrarMensagem("Nenhum time vinculado.", "erro");
+      try {
+        const r = await executar("confirmarVinculoTimes", estado.token, lista);
+        mostrarMensagem(r.salvos + " time(s) vinculado(s).", "ok");
       } catch (erro) {}
     });
 
@@ -3679,7 +3758,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
 
     /* ===== Administração em menu ===== */
     const ADM_GRUPOS = {
-      "Adicionar time": "times", "Editar time": "times",
+      "Vincular times ao site": "times", "Adicionar time": "times", "Editar time": "times",
       "Cadastrar jogo": "jogos", "Cadastrar jogos em lote": "jogos",
       "Rodadas e partidas": "jogos", "Editar ou excluir partida": "jogos",
       "Registrar resultado": "resultados",
@@ -3720,6 +3799,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       }
     })();
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V34 · 28/11/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.36 · 30/11/26</footer>
 </body>
 </html>
