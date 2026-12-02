@@ -577,6 +577,13 @@
     }
     .dicaAvatar { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
       white-space: nowrap; font-size: 11px; font-weight: 800; color: var(--verde); }
+    /* dicas de primeira vez */
+    .nomeClicavel.dica { color: var(--verde); animation: pulsaTxt 1.6s ease-in-out infinite; }
+    @keyframes pulsaTxt {
+      0%, 100% { text-shadow: 0 0 0 rgba(34,197,94,0); }
+      50% { text-shadow: 0 0 10px rgba(34,197,94,.9); }
+    }
+    .perfilCurtir.destaque { animation: pulsaAv 1.6s ease-in-out infinite; border-radius: 999px; }
   </style>
 </head>
 
@@ -797,7 +804,7 @@
             <button id="btnCopiarRanking" class="secundario pequeno noPrint">📋 Copiar ranking</button>
             <button id="btnModoPrint" class="secundario pequeno noPrint">📸 Modo print</button>
           </div>
-          <div class="muted" style="font-size:12px;margin:4px 0 8px">👆 Toque no nome de um membro para ver o perfil dele</div>
+          <div id="dicaRankingTxt" class="muted ${""}" style="font-size:12px;margin:4px 0 8px">👆 Toque no nome de um membro para ver o perfil dele</div>
           <div id="listaRanking"></div>
           <div id="boxHall" class="card oculto" style="margin-top:14px">
             <div class="linha">
@@ -1530,6 +1537,16 @@
       $("modalSeguranca").classList.remove("oculto");
     }
 
+    /* ===== Dicas de primeira vez ===== */
+    function dicaAtiva(nome) {
+      try {
+        return localStorage.getItem("bolao_dica_" + nome + "_" + (estado.usuario ? estado.usuario.id : "x")) !== "1";
+      } catch (e) { return false; }
+    }
+    function dicaVista(nome) {
+      try { localStorage.setItem("bolao_dica_" + nome + "_" + (estado.usuario ? estado.usuario.id : "x"), "1"); } catch (e) {}
+    }
+
     /* ===== Perfil do participante (esqueleto) ===== */
     let PERFIL = null, CAT_PERFIL = null, AUDIO_PERFIL_URL = "";
 
@@ -1610,6 +1627,7 @@
       $("perfilAvatar").classList.toggle("clicavel", !!p.souEu);
       fecharAvPainel();
       $("btnCurtir").classList.toggle("oculto", !!p.souEu);
+      $("btnCurtir").classList.toggle("destaque", !p.souEu && dicaAtiva("coracao"));
       entrarEdicaoPerfil(false);
     }
 
@@ -1655,7 +1673,11 @@
 
     $("listaRanking").addEventListener("click", e => {
       const l = e.target.closest("[data-perfil]");
-      if (l) abrirPerfil(l.dataset.perfil);
+      if (!l) return;
+      dicaVista("ranking");
+      document.querySelectorAll(".nomeClicavel.dica").forEach(x => x.classList.remove("dica"));
+      $("dicaRankingTxt").classList.add("oculto");
+      abrirPerfil(l.dataset.perfil);
     });
 
     $("btnVoltarPerfil").addEventListener("click", () => {
@@ -1665,6 +1687,8 @@
     $("btnSairJog").addEventListener("click", () => $("btnSair").click());
 
     $("btnCurtir").addEventListener("click", async () => {
+      dicaVista("coracao");
+      $("btnCurtir").classList.remove("destaque");
       if (!PERFIL || PERFIL.souEu) return;
       try {
         const r = await executar("alternarCurtida", estado.token, PERFIL.id);
@@ -1747,11 +1771,12 @@
       const av = $("perfilAvatar");
       if (av.classList.contains("girando")) return;
       if (!$("avPainel").classList.contains("oculto")) { fecharAvPainel(); return; }
+      av.classList.remove("destaque");
       av.classList.add("girando");
-      av.addEventListener("animationend", () => {
+      setTimeout(() => {
         av.classList.remove("girando");
         abrirAvPainel();
-      }, { once: true });
+      }, 720);
     });
 
     function abrirAvPainel() {
@@ -2266,6 +2291,7 @@
     }
 
     function atualizarBarra() {
+      if ($("dicaRankingTxt")) $("dicaRankingTxt").classList.toggle("oculto", !dicaAtiva("ranking"));
       atualizarCartaoHome();
       atualizarLembrete();
       atualizarAvisoPendentes();
@@ -2424,7 +2450,7 @@
       $("listaRanking").innerHTML = ranking.map(r => `
         <div class="linha ${r.posicao <= 3 && r.pontos > 0 ? "podio" : ""}" data-perfil="${textoSeguro(r.usuarioId)}" style="cursor:pointer">
           <div>
-            <strong>${r.posicao <= 3 && r.pontos > 0 ? `<span class="medalha">${medalha(r.posicao)}</span>` : ""}${r.posicao}º — <span class="nomeClicavel">${textoSeguro(r.nome)}</span>${marcasHtml(r.usuarioId, r.posicao)}</strong>
+            <strong>${r.posicao <= 3 && r.pontos > 0 ? `<span class="medalha">${medalha(r.posicao)}</span>` : ""}${r.posicao}º — <span class="nomeClicavel ${dicaAtiva("ranking") && r.usuarioId !== (estado.usuario && estado.usuario.id) ? "dica" : ""}">${textoSeguro(r.nome)}</span>${marcasHtml(r.usuarioId, r.posicao)}</strong>
             <div class="muted">${r.exatos} placar(es) exato(s)</div>
           </div>
           <div style="text-align:right">
@@ -4032,6 +4058,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       }
     })();
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.36#1 · 02/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.36#2 · 02/12/26</footer>
 </body>
 </html>
