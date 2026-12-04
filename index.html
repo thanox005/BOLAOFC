@@ -559,15 +559,13 @@
       box-shadow: 0 14px 30px rgba(0,0,0,.35);
       transform: translateY(3px) scale(1.01);
     }
-    /* selo de líder, ícone de campeão e nomes clicáveis no ranking */
+    /* selo de líder e nomes clicáveis no ranking */
     .seloLider { display: inline-block; min-width: 22px; height: 22px; line-height: 18px; padding: 0 5px;
       border-radius: 999px; background: #2563eb; border: 2px solid #d4af37; color: #ffffff;
       font-size: 11px; font-weight: 900; text-align: center; vertical-align: middle; margin-left: 6px; }
-    .iconeCampeao { width: 22px; height: auto; vertical-align: middle; margin-left: 6px; }
     .nomeClicavel { font-weight: 900; text-decoration: underline dotted; text-underline-offset: 3px; }
     .seloPerfil { position: absolute; right: -4px; bottom: -4px; }
     .avWrap .seloPerfil { z-index: 4; }
-    .iconePerfil { width: 24px; height: auto; vertical-align: middle; margin-left: 6px; }
     /* destaque do avatar (primeira vez) */
     .perfilAvatar.destaque { animation: pulsaAv 1.6s ease-in-out infinite; }
     @keyframes pulsaAv {
@@ -703,7 +701,6 @@
         </div>
         <div>
           <h2 id="perfilNome" style="margin:0"></h2>
-          <img id="iconePerfil" class="iconePerfil oculto" src="icone-campeao.png" alt="Campeão">
           <div class="muted" id="perfilCurtidas"></div>
         </div>
         <div class="lapisWrap">
@@ -804,7 +801,7 @@
             <button id="btnCopiarRanking" class="secundario pequeno noPrint">📋 Copiar ranking</button>
             <button id="btnModoPrint" class="secundario pequeno noPrint">📸 Modo print</button>
           </div>
-          <div id="dicaRankingTxt" class="muted ${""}" style="font-size:12px;margin:4px 0 8px">👆 Toque no nome de um membro para ver o perfil dele</div>
+          <div id="dicaRankingTxt" class="muted" style="font-size:12px;margin:4px 0 8px">👆 Toque no nome de um membro para ver o perfil dele</div>
           <div id="listaRanking"></div>
           <div id="boxHall" class="card oculto" style="margin-top:14px">
             <div class="linha">
@@ -1574,7 +1571,6 @@
       const lider = rankCamp.length && String(rankCamp[0].usuarioId) === String(p.id);
       const mp = marcasDoUsuario(p.id, lider ? 1 : 0);
       $("seloPerfil").classList.toggle("oculto", !mp.lider);
-      $("iconePerfil").classList.toggle("oculto", !mp.campeao);
       $("perfilCurtidas").textContent = "♥ " + p.curtidas + (p.curtidas === 1 ? " curtida" : " curtidas");
 
       const bc = $("btnCurtir");
@@ -2146,7 +2142,7 @@
 
     function marcasHtml(userId, posicao) {
       const m = marcasDoUsuario(userId, posicao);
-      // No ranking só aparece o selo de líder; o ícone de campeão fica no perfil.
+      // No ranking só aparece o selo de líder.
       return m.lider ? '<span class="seloLider" title="Líder do campeonato">1</span>' : "";
     }
 
@@ -3730,7 +3726,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       estado.hist.rod = e.target.value; desenharPalpitesAdmin();
     });
 
-    /* ===== Modo print do ranking ===== */
     /* ===== Registro de entradas (admin) ===== */
     async function atualizarAcessos() {
       try {
@@ -3796,6 +3791,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       if (e.target === $("modalAcessos")) $("modalAcessos").classList.add("oculto");
     });
 
+    /* ===== Modo print do ranking ===== */
     let imgPrint = null;
 
     function carregarHtml2canvas() {
@@ -4058,6 +4054,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       }
     })();
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.36#2 · 02/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.36#3 · 04/12/26</footer>
 </body>
 </html>
