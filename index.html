@@ -1549,7 +1549,7 @@
 
     async function carregarCatalogoPerfil() {
       if (CAT_PERFIL) return CAT_PERFIL;
-      CAT_PERFIL = await chamarServidor("listarCatalogosPerfil", estado.token);
+      CAT_PERFIL = await chamarServidorBruto("listarCatalogosPerfil", estado.token);
       return CAT_PERFIL;
     }
 
@@ -1853,7 +1853,7 @@
     }
 
     async function atualizarDadosSemBloqueio() {
-      const dados = await chamarServidor("carregarDados", estado.token);
+      const dados = await chamarServidorBruto("carregarDados", estado.token);
       estado.dados = dados;
       estado.usuario = dados.usuario;
       desenharAplicativo();
@@ -2600,7 +2600,6 @@
       atualizarTitulosAdm();
       desenharPalpitesAdmin();
       atualizarConviteBackup();
-      atualizarStatusBackup();
 
       const cod = (d.config && d.config.convite) || "";
       if (document.activeElement !== $("linkConvite")) {
@@ -3421,7 +3420,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
 
     async function atualizarStatusBackup() {
       try {
-        const r = await chamarServidor("statusBackup", estado.token);
+        const r = await chamarServidorBruto("statusBackup", estado.token);
         $("cfgBackupStatus").textContent = (r.ativo ? "Semanal: LIGADO" : "Semanal: desligado") +
           (r.ultimo ? " · último backup: " + r.ultimo : " · ainda não há backup");
         $("btnBackupSemanal").textContent = r.ativo ? "Backup semanal: desligar" : "Backup semanal: ligar";
@@ -3729,7 +3728,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
     /* ===== Registro de entradas (admin) ===== */
     async function atualizarAcessos() {
       try {
-        const r = await chamarServidor("listarAcessos", estado.token);
+        const r = await chamarServidorBruto("listarAcessos", estado.token);
         desenharAcessos(r);
       } catch (e) { /* silencioso: o indicador só fica sem número */ }
     }
@@ -4037,6 +4036,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       $("admMenu").classList.toggle("oculto", !!g);
       $("admVoltar").classList.toggle("oculto", !g);
       $("admTitulo").textContent = g ? ADM_TITULOS[g] : "";
+      if (g === "config") atualizarStatusBackup();
       window.scrollTo({ top: 0 });
     }
 
@@ -4054,6 +4054,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       }
     })();
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.36#3 · 04/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.36#4 · 04/12/26</footer>
 </body>
 </html>
