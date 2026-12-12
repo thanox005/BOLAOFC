@@ -1973,18 +1973,50 @@
       document.querySelector('.abaBotao[data-aba="conta"]').click();
     });
 
+    // Último carregamento guardado no aparelho: a tela abre na hora e depois atualiza.
+    const CHAVE_BASE = "bolaoBase";
+    function lerCacheBase() {
+      try {
+        const s = localStorage.getItem(CHAVE_BASE);
+        const d = s ? JSON.parse(s) : null;
+        return d && d.usuario ? d : null;
+      } catch (e) { return null; }
+    }
+    function salvarCacheBase(d) {
+      try { localStorage.setItem(CHAVE_BASE, JSON.stringify(d)); } catch (e) {}
+    }
+    function limparCacheBase() {
+      try { localStorage.removeItem(CHAVE_BASE); } catch (e) {}
+    }
+
     async function carregar() {
       if (!estado.token) return;
 
+      const cache = lerCacheBase();
+      if (cache) {
+        estado.dados = cache;
+        estado.usuario = cache.usuario;
+        desenharAplicativo();
+        alternarLogin(false);
+      }
+
       try {
-        const dados = await chamarServidor("carregarDados", estado.token, "base");
+        const dados = cache
+          ? await chamarServidorBruto("carregarDados", estado.token, "base")
+          : await chamarServidor("carregarDados", estado.token, "base");
         estado.dados = dados;
         estado.usuario = dados.usuario;
+        salvarCacheBase(dados);
         desenharAplicativo();
         alternarLogin(false);
         carregarParteAdmin().catch(() => {});
       } catch (erro) {
-        guardar.apagar();
+        if (cache) {
+          mostrarMensagem("Sem conexão agora. Mostrando os últimos dados salvos.", "erro");
+          return;
+        }
+        guardar.apagar(); limparCacheBase();
+        limparCacheBase();
         estado.token = "";
         estado.usuario = null;
         alternarLogin(true);
@@ -2005,6 +2037,7 @@
       const dados = await chamarServidorBruto("carregarDados", estado.token, "base");
       estado.dados = dados;
       estado.usuario = dados.usuario;
+      salvarCacheBase(dados);
       desenharAplicativo();
       await carregarParteAdmin();
       return dados;
@@ -3018,7 +3051,7 @@
         await chamarServidor("sair", estado.token);
       } catch (e) {}
 
-      guardar.apagar();
+      guardar.apagar(); limparCacheBase();
       estado.token = "";
       estado.usuario = null;
       estado.dados = null;
@@ -3419,7 +3452,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
 
     async function sairLocal(msg) {
       try { await chamarServidor("sair", estado.token); } catch (e) {}
-      guardar.apagar();
+      guardar.apagar(); limparCacheBase();
       estado.token = ""; estado.usuario = null; estado.dados = null;
       alternarLogin(true);
       fecharCadastro();
@@ -4440,6 +4473,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.39#1 · 12/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.39#2 · 12/12/26</footer>
 </body>
 </html>
