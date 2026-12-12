@@ -1977,7 +1977,7 @@
         const aDefinir = nome === "A definir";
         const enc = j.status === "ENCERRADO";
         const fechado = enc || new Date() >= new Date(j.limite);
-        const pode = !fechado && !admin && !!j.mandanteId && !!j.visitanteId;
+        const pode = !fechado && !admin;
         const p = meus.find(x => String(x.jogoId) === String(j.id));
         const rasc = estado.rascunho[j.id];
         const valor = rasc ? rasc[lado] : (p ? (lado === "m" ? p.golsMandante : p.golsVisitante) : "");
@@ -2255,7 +2255,8 @@
     function sujosRodada() {
       const rod = $("filtroRodada") ? $("filtroRodada").value : "";
       const todos = sujos();
-      if (!rod) return todos;
+      const camp = (estado.dados.campeonatos || []).find(c => String(c.id) === String(campSelecionado()));
+      if (!rod || (camp && camp.tipo === "intercontinental")) return todos;
       return todos.filter(x => {
         const j = estado.dados.jogos.find(g => String(g.id) === String(x.jogoId));
         return j && String(j.rodada) === String(rod);
@@ -4282,6 +4283,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       }
     })();
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.36#10 · 08/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.36#11 · 12/12/26</footer>
 </body>
 </html>
