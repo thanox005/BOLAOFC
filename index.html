@@ -646,6 +646,10 @@
         </p>
 
         <form id="formCadastro">
+          <label>Nome real (nome e sobrenome)
+            <input id="cadNomeReal" maxlength="80" autocomplete="name" required>
+          </label>
+
           <label>Nome que aparecerá no ranking
             <input id="cadNome" minlength="2" maxlength="60" required>
           </label>
@@ -752,19 +756,8 @@
         <audio id="audioPerfil" preload="none"></audio>
       </div>
 
-      <div class="perfilSecao" id="secWhats">
-        <h3>WhatsApp (opcional)</h3>
-        <div id="waTxt" class="muted"></div>
-        <div id="waEditar" class="oculto" style="margin-top:8px">
-          <input id="waNumero" type="tel" inputmode="tel" placeholder="(77) 99999-9999" maxlength="20">
-          <div class="botoes">
-            <button type="button" id="btnSalvarWa" class="pequeno">Salvar número</button>
-            <button type="button" id="btnApagarWa" class="perigo pequeno">Apagar meu número</button>
-          </div>
-        </div>
-        <div class="muted" style="font-size:12px;margin-top:6px">
-          Seu número é usado só para te avisar pelo WhatsApp quando você esquecer de palpitar, o que ajuda no seu desempenho no bolão. Você pode apagar o número a qualquer momento.
-        </div>
+      <div id="avisoWa" class="oculto" style="margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--verde);font-size:13px">
+        📲 Cadastre seu WhatsApp na aba <strong>👤 Conta</strong> para receber lembretes quando esquecer de palpitar.
       </div>
 
       <div class="perfilSecao">
@@ -867,6 +860,31 @@
       </section>
 
       <section id="painelConta" class="painelAba oculto">
+      <div class="card">
+        <h2>Meus dados</h2>
+        <label>Nome real (nome e sobrenome)
+          <input id="contaNomeReal" maxlength="80" autocomplete="name">
+        </label>
+        <div class="botoes"><button type="button" id="btnSalvarNomeReal" class="pequeno">Salvar nome real</button></div>
+        <div class="muted" style="font-size:12px">Usado para o administrador identificar cada participante. Não aparece para os outros membros.</div>
+      </div>
+
+      <div class="card" id="secWhats">
+        <h2>📲 WhatsApp</h2>
+        <div id="waTxt" class="muted"></div>
+        <div id="waEditar" class="oculto" style="margin-top:8px">
+          <input id="waNumero" type="tel" inputmode="tel" placeholder="(77) 99999-9999" maxlength="20">
+          <div class="botoes">
+            <button type="button" id="btnSalvarWa" class="pequeno">Salvar número</button>
+            <button type="button" id="btnApagarWa" class="perigo pequeno">Apagar meu número</button>
+          </div>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:6px">
+          Seu número é usado só para te avisar pelo WhatsApp quando você esquecer de palpitar, o que ajuda no seu desempenho no bolão. Você pode apagar o número a qualquer momento.
+        </div>
+      </div>
+
+
         <div class="card">
           <h2>🎨 Meu tema</h2>
           <p class="muted">Escolha as cores do seu time do coração.</p>
@@ -1021,6 +1039,19 @@
                 <label style="margin:0">2ª cor <input id="timeCor2" type="color" value="#111111"></label>
                 <label style="margin:0">3ª cor <input id="timeCor3" type="color" value="#ffffff"></label>
               </div>
+              <label>Tipo
+                <select id="timeTipo"><option value="clube">Clube</option><option value="selecao">Seleção</option></select>
+              </label>
+              <label>País
+                <input id="timePais" list="listaPaises" placeholder="Ex.: Brasil" maxlength="60">
+              </label>
+              <label>Cidade
+                <input id="timeCidade" maxlength="60">
+              </label>
+              <label>Estado
+                <input id="timeEstado" maxlength="60" placeholder="Ex.: Bahia">
+              </label>
+              <datalist id="listaPaises"><option value="Brasil"></option><option value="Argentina"></option><option value="Uruguai"></option><option value="Colômbia"></option><option value="Equador"></option><option value="Paraguai"></option><option value="Chile"></option><option value="Peru"></option><option value="Bolívia"></option><option value="Venezuela"></option><option value="Itália"></option><option value="Espanha"></option><option value="Inglaterra"></option><option value="França"></option><option value="Alemanha"></option><option value="Portugal"></option><option value="Holanda"></option><option value="Arábia Saudita"></option><option value="Egito"></option><option value="México"></option><option value="Estados Unidos"></option><option value="Japão"></option><option value="Catar"></option><option value="Marrocos"></option></datalist>
               <button type="submit">Cadastrar time</button>
             </form>
           </div>
@@ -1240,6 +1271,18 @@
             </label>
             <label>URL do escudo
               <input id="editTimeEscudo" type="url" placeholder="https://...">
+            </label>
+            <label>Tipo
+              <select id="editTipo"><option value="clube">Clube</option><option value="selecao">Seleção</option></select>
+            </label>
+            <label>País
+              <input id="editPais" list="listaPaises" maxlength="60">
+            </label>
+            <label>Cidade
+              <input id="editCidade" maxlength="60">
+            </label>
+            <label>Estado
+              <input id="editEstado" maxlength="60">
             </label>
             <img id="editTimePreview" class="escudo oculto" alt="">
             <button type="submit">Salvar alterações</button>
@@ -1668,13 +1711,13 @@
       fecharAvPainel();
       $("btnCurtir").classList.toggle("oculto", !!p.souEu);
       $("btnCurtir").classList.toggle("destaque", !p.souEu && dicaAtiva("coracao"));
-      const souEuWa = !!p.souEu;
       const wa = p.whatsapp || "";
-      $("secWhats").classList.toggle("oculto", !souEuWa);
-      $("waTxt").textContent = wa ? "Número cadastrado: +" + wa.slice(0, 2) + " " + wa.slice(2, 4) + " " + wa.slice(4) : "Não cadastrado.";
-      $("waEditar").classList.toggle("oculto", !souEuWa);
-      $("waNumero").value = "";
-      $("btnApagarWa").classList.toggle("oculto", !wa);
+      $("avisoWa").classList.toggle("oculto", !(p.souEu && !wa));
+      if (p.souEu) {
+        $("waTxt").textContent = wa ? "Número cadastrado: +" + wa.slice(0, 2) + " " + wa.slice(2, 4) + " " + wa.slice(4) : "Não cadastrado.";
+        $("waNumero").value = "";
+        $("btnApagarWa").classList.toggle("oculto", !wa);
+      }
       entrarEdicaoPerfil(false);
     }
 
@@ -1877,6 +1920,14 @@
       } catch (erro) {}
     });
 
+    $("btnSalvarNomeReal").addEventListener("click", async () => {
+      try {
+        await executar("salvarNomeReal", estado.token, $("contaNomeReal").value);
+        await atualizarDadosSemBloqueio();
+        mostrarMensagem("Nome real salvo.", "ok");
+      } catch (erro) {}
+    });
+
     $("btnSalvarWa").addEventListener("click", async () => {
       try {
         await executar("salvarWhatsapp", estado.token, $("waNumero").value);
@@ -1969,6 +2020,7 @@
 
       $("usuarioTopo").textContent = d.usuario.nome;
       $("nomeUsuario").textContent = d.usuario.nome;
+      if (document.activeElement !== $("contaNomeReal")) $("contaNomeReal").value = d.usuario.nomeReal || "";
       $("perfilUsuario").textContent =
         d.usuario.perfil === "ADMIN" ? "ADMINISTRADOR" : "PARTICIPANTE";
       const ehAdm = d.usuario.perfil === "ADMIN";
@@ -2770,7 +2822,7 @@
 
       const times = d.times.map(t => ({
         value: t.id,
-        texto: `${t.sigla} — ${t.nome}`
+        texto: `${t.sigla} — ${t.nome}${t.pais ? " · " + t.pais : ""}${t.cidade ? " · " + t.cidade : ""}`
       }));
 
       preencherSelect("jogoMandante", times, "Escolha o mandante");
@@ -2826,7 +2878,7 @@
         <div class="linha">
           <div>
             <strong>${textoSeguro(u.nome)}</strong>
-            <div class="muted">${textoSeguro(u.perfil)} · ${u.ativo ? "Ativo" : "Inativo"}${u.perfil !== "ADMIN" ? (u.pagou ? " · 💰 Pago" : " · Pendente") : ""}</div>
+            <div class="muted">${textoSeguro(u.nomeReal || "sem nome real")} · ${textoSeguro(u.perfil)} · ${u.ativo ? "Ativo" : "Inativo"}${u.perfil !== "ADMIN" ? (u.pagou ? " · 💰 Pago" : " · Pendente") : ""}</div>
           </div>
           ${u.perfil !== "ADMIN"
             ? `<div class="botoes" style="margin:0">
@@ -2919,7 +2971,7 @@
       }
 
       try {
-        const resposta = await executar("cadastrarConta", nome, pin, convite);
+        const resposta = await executar("cadastrarConta", nome, pin, convite, $("cadNomeReal").value.trim());
         estado.token = resposta.token;
         estado.usuario = resposta.usuario;
         guardar.salvar(estado.token);
@@ -2976,6 +3028,10 @@
       $("editTimeNome").value = t ? t.nome : "";
       $("editTimeSigla").value = t ? t.sigla : "";
       $("editTimeEscudo").value = t ? (t.escudo || "") : "";
+      $("editTipo").value = t ? (t.tipo || "clube") : "clube";
+      $("editPais").value = t ? (t.pais || "") : "";
+      $("editCidade").value = t ? (t.cidade || "") : "";
+      $("editEstado").value = t ? (t.estado || "") : "";
 
       const prev = $("editTimePreview");
       if (t && /^https?:\/\//i.test(t.escudo || "")) {
@@ -2994,7 +3050,9 @@
       try {
         await executar("editarTime", estado.token,
           $("editTimeId").value, $("editTimeNome").value,
-          $("editTimeSigla").value, $("editTimeEscudo").value);
+          $("editTimeSigla").value, $("editTimeEscudo").value,
+          ((estado.dados.times || []).find(x => String(x.id) === $("editTimeId").value) || {}).cores || "",
+          $("editTipo").value, $("editPais").value, $("editCidade").value, $("editEstado").value);
         await atualizarDadosSemBloqueio();
         preencherEdicaoTime();
         mostrarMensagem("Time atualizado.", "ok");
@@ -3074,7 +3132,8 @@
       try {
         await executar("cadastrarTime", estado.token,
           $("timeNome").value, $("timeSigla").value, $("timeEscudo").value,
-          [$("timeCor1").value, $("timeCor2").value, $("timeCor3").value].join(","));
+          [$("timeCor1").value, $("timeCor2").value, $("timeCor3").value].join(","),
+          $("timeTipo").value, $("timePais").value, $("timeCidade").value, $("timeEstado").value);
         $("formTime").reset();
         await atualizarDadosSemBloqueio();
         mostrarMensagem("Time cadastrado.", "ok");
@@ -4352,6 +4411,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.36#11 · 12/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.38#1 · 12/12/26</footer>
 </body>
 </html>
