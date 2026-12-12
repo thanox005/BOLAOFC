@@ -1955,6 +1955,11 @@
       window.open("https://wa.me/" + u.whatsapp + "?text=" + encodeURIComponent(msg), "_blank");
     }
 
+    $("avisoPendentes").addEventListener("click", e => {
+      const b = e.target.closest("[data-lembrar]");
+      if (b) lembrarWa(b.dataset.lembrar);
+    });
+
     $("listaPendentes").addEventListener("click", e => {
       const b = e.target.closest("[data-lembrar]");
       if (b) lembrarWa(b.dataset.lembrar);
@@ -1972,11 +1977,12 @@
       if (!estado.token) return;
 
       try {
-        const dados = await chamarServidor("carregarDados", estado.token);
+        const dados = await chamarServidor("carregarDados", estado.token, "base");
         estado.dados = dados;
         estado.usuario = dados.usuario;
         desenharAplicativo();
         alternarLogin(false);
+        carregarParteAdmin().catch(() => {});
       } catch (erro) {
         guardar.apagar();
         estado.token = "";
@@ -1986,11 +1992,21 @@
       }
     }
 
+    // Parte do administrador: carrega em segundo plano, depois da tela inicial.
+    async function carregarParteAdmin() {
+      if (!estado.usuario || estado.usuario.perfil !== "ADMIN") return;
+      const adm = await chamarServidorBruto("carregarDados", estado.token, "admin");
+      if (!estado.dados) return;
+      Object.assign(estado.dados, adm);
+      desenharAplicativo();
+    }
+
     async function atualizarDadosSemBloqueio() {
-      const dados = await chamarServidorBruto("carregarDados", estado.token);
+      const dados = await chamarServidorBruto("carregarDados", estado.token, "base");
       estado.dados = dados;
       estado.usuario = dados.usuario;
       desenharAplicativo();
+      await carregarParteAdmin();
       return dados;
     }
 
@@ -2210,51 +2226,16 @@
       } catch (erro) {}
     }
 
-    function desenharJogos() {
-      desenharChaveIntercontinental();
+    // Cartão de um jogo (usado na lista inteira e para redesenhar só os cartões alterados).
+    function cardJogoHtml(j) {
       const d = estado.dados;
-      const filtro = $("filtroRodada").value;
-      const rodadas = [...new Set(jogosAtuais().map(j => j.rodada))]
-        .sort((a, b) => a - b);
-
-      const filtroAtual = filtro;
-      $("filtroRodada").innerHTML =
-        '<option value="">Todas as rodadas</option>' +
-        rodadas.map(r =>
-          `<option value="${r}">Rodada ${r}</option>`
-        ).join("");
-      $("filtroRodada").value = filtroAtual;
-
-      // abre já na primeira rodada que ainda tem jogo aberto
-      if (!estado.rodadaDefinida && rodadas.length) {
-        estado.rodadaDefinida = true;
-        const aberta = jogosAtuais()
-          .filter(j => j.status !== "ENCERRADO" && new Date() < new Date(j.limite))
-          .map(j => j.rodada).sort((a, b) => a - b)[0];
-        $("filtroRodada").value = String(aberta || rodadas[rodadas.length - 1]);
-      }
-      desenharChipsRodada(rodadas);
-
       const meus = d.meusPalpites || [];
-      let jogos = jogosAtuais().slice().sort((a, b) =>
-        new Date(a.dataHora) - new Date(b.dataHora));
-
-      if ($("filtroRodada").value) jogos = jogos.filter(j => String(j.rodada) === $("filtroRodada").value);
-
-      if (!jogos.length) {
-        $("listaJogos").innerHTML =
-          '<div class="vazio">Nenhuma partida cadastrada ainda.</div>';
-        return;
-      }
-
       const admin = d.usuario.perfil === "ADMIN";
       const idsSujos = new Set(sujos().map(x => String(x.jogoId)));
-
-      $("listaJogos").innerHTML = jogos.map(j => {
         const p = meus.find(x => String(x.jogoId) === String(j.id));
         const resultado = j.status === "ENCERRADO";
         const fechado = resultado || new Date() >= new Date(j.limite);
-        const podePalpitar = !fechado && !admin && !!j.mandanteId && !!j.visitanteId;
+        const podePalpitar = !fechado && !admin;
         const q = quando(j);
 
         // Jogo encerrado: uma linha só (toque em "palpites da galera" para abrir)
@@ -2323,7 +2304,55 @@
             </div>
             ${palpitesDoJogoHtml(j)}
           </article>`;
-      }).join("");
+    }
+
+    function atualizarCartoesJogo(ids) {
+      ids.forEach(id => {
+        const j = estado.dados.jogos.find(x => String(x.id) === String(id));
+        const el = $("jogo_" + id);
+        if (j && el) el.outerHTML = cardJogoHtml(j);
+      });
+      atualizarBarra();
+    }
+
+    function desenharJogos() {
+      desenharChaveIntercontinental();
+      const d = estado.dados;
+      const filtro = $("filtroRodada").value;
+      const rodadas = [...new Set(jogosAtuais().map(j => j.rodada))]
+        .sort((a, b) => a - b);
+
+      const filtroAtual = filtro;
+      $("filtroRodada").innerHTML =
+        '<option value="">Todas as rodadas</option>' +
+        rodadas.map(r =>
+          `<option value="${r}">Rodada ${r}</option>`
+        ).join("");
+      $("filtroRodada").value = filtroAtual;
+
+      // abre já na primeira rodada que ainda tem jogo aberto
+      if (!estado.rodadaDefinida && rodadas.length) {
+        estado.rodadaDefinida = true;
+        const aberta = jogosAtuais()
+          .filter(j => j.status !== "ENCERRADO" && new Date() < new Date(j.limite))
+          .map(j => j.rodada).sort((a, b) => a - b)[0];
+        $("filtroRodada").value = String(aberta || rodadas[rodadas.length - 1]);
+      }
+      desenharChipsRodada(rodadas);
+
+      const meus = d.meusPalpites || [];
+      let jogos = jogosAtuais().slice().sort((a, b) =>
+        new Date(a.dataHora) - new Date(b.dataHora));
+
+      if ($("filtroRodada").value) jogos = jogos.filter(j => String(j.rodada) === $("filtroRodada").value);
+
+      if (!jogos.length) {
+        $("listaJogos").innerHTML =
+          '<div class="vazio">Nenhuma partida cadastrada ainda.</div>';
+        return;
+      }
+
+      $("listaJogos").innerHTML = jogos.map(cardJogoHtml).join("");
 
       atualizarBarra();
     }
@@ -2570,7 +2599,7 @@
         textoSeguro(d.pendentesRodada) + '</div>' +
         '<div class="muted" style="margin:6px 0">Ainda sem palpite. Cobra o colega!</div>' +
         lista.map(p => '<div class="linha" style="padding:5px 0"><strong>' + textoSeguro(p.nome) +
-          '</strong><span class="muted">faltam ' + p.faltam + (estado.usuario && estado.usuario.perfil === 'ADMIN' ? ' · ' + p.total + ' no total' : '') + '</span></div>').join("");
+          '</strong><span class="muted">faltam ' + p.faltam + (estado.usuario && estado.usuario.perfil === 'ADMIN' ? ' · ' + p.total + ' no total' : '') + '</span>' + (estado.usuario && estado.usuario.perfil === 'ADMIN' && (estado.dados.usuarios || []).some(u => String(u.id) === String(p.id) && u.whatsapp) ? ' <button class="pequeno" data-lembrar="' + textoSeguro(p.id) + '">WhatsApp</button>' : '') + '</div>').join("");
       box.classList.remove("oculto");
     }
 
@@ -2666,7 +2695,7 @@
           await atualizarDadosSemBloqueio();
           mostrarMensagem(r.salvos + " palpite(s) salvo(s). Não foram salvos: " + nomes.join(", ") + ".", "");
         } else {
-          desenharJogos();
+          atualizarCartoesJogo(salvosIds);
           desenharMeusPalpites();
           mostrarMensagem(r.salvos === 1 ? "Palpite salvo!" : r.salvos + " palpites salvos!", "ok");
         }
@@ -4411,6 +4440,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.38#1 · 12/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.39#1 · 12/12/26</footer>
 </body>
 </html>
