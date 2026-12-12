@@ -752,6 +752,21 @@
         <audio id="audioPerfil" preload="none"></audio>
       </div>
 
+      <div class="perfilSecao" id="secWhats">
+        <h3>WhatsApp (opcional)</h3>
+        <div id="waTxt" class="muted"></div>
+        <div id="waEditar" class="oculto" style="margin-top:8px">
+          <input id="waNumero" type="tel" inputmode="tel" placeholder="(77) 99999-9999" maxlength="20">
+          <div class="botoes">
+            <button type="button" id="btnSalvarWa" class="pequeno">Salvar número</button>
+            <button type="button" id="btnApagarWa" class="perigo pequeno">Apagar meu número</button>
+          </div>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:6px">
+          Seu número é usado só para te avisar pelo WhatsApp quando você esquecer de palpitar, o que ajuda no seu desempenho no bolão. Você pode apagar o número a qualquer momento.
+        </div>
+      </div>
+
       <div class="perfilSecao">
         <h3>Histórico</h3>
         <div id="perfilHistorico" class="hGrid"></div>
@@ -1653,6 +1668,13 @@
       fecharAvPainel();
       $("btnCurtir").classList.toggle("oculto", !!p.souEu);
       $("btnCurtir").classList.toggle("destaque", !p.souEu && dicaAtiva("coracao"));
+      const souEuWa = !!p.souEu;
+      const wa = p.whatsapp || "";
+      $("secWhats").classList.toggle("oculto", !souEuWa);
+      $("waTxt").textContent = wa ? "Número cadastrado: +" + wa.slice(0, 2) + " " + wa.slice(2, 4) + " " + wa.slice(4) : "Não cadastrado.";
+      $("waEditar").classList.toggle("oculto", !souEuWa);
+      $("waNumero").value = "";
+      $("btnApagarWa").classList.toggle("oculto", !wa);
       entrarEdicaoPerfil(false);
     }
 
@@ -1853,6 +1875,38 @@
         CAT_PERFIL = null;
         mostrarMensagem("Catálogos salvos.", "ok");
       } catch (erro) {}
+    });
+
+    $("btnSalvarWa").addEventListener("click", async () => {
+      try {
+        await executar("salvarWhatsapp", estado.token, $("waNumero").value);
+        mostrarMensagem("Número salvo.", "ok");
+        await abrirPerfil(estado.usuario.id, true);
+      } catch (erro) {}
+    });
+    $("btnApagarWa").addEventListener("click", async () => {
+      if (!confirm("Apagar seu número de WhatsApp do bolão?")) return;
+      try {
+        await executar("salvarWhatsapp", estado.token, "");
+        mostrarMensagem("Número apagado.", "ok");
+        await abrirPerfil(estado.usuario.id, true);
+      } catch (erro) {}
+    });
+
+    function lembrarWa(id) {
+      const d = estado.dados;
+      const u = (d.usuarios || []).find(x => String(x.id) === String(id));
+      const p = (d.pendentes || []).find(x => String(x.id) === String(id));
+      if (!u || !u.whatsapp) return mostrarMensagem("Esse participante não cadastrou WhatsApp.", "erro");
+      const msg = "Oi, " + u.nome + "! Você ainda tem " + (p ? p.faltam : "alguns") +
+        " jogo(s) sem palpite na rodada " + d.pendentesRodada + " do Bolão FC. " +
+        "Entre no app e palpite antes do prazo: " + location.origin + location.pathname;
+      window.open("https://wa.me/" + u.whatsapp + "?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    $("listaPendentes").addEventListener("click", e => {
+      const b = e.target.closest("[data-lembrar]");
+      if (b) lembrarWa(b.dataset.lembrar);
     });
 
     $("btnSegOk").addEventListener("click", () => {
@@ -2763,6 +2817,8 @@
         <div class="linha">
           <strong>${textoSeguro(p.nome)}</strong>
           <span class="muted">faltam ${p.faltam} nesta rodada · ${p.total} no total</span>
+          ${(d.usuarios || []).some(u => String(u.id) === String(p.id) && u.whatsapp)
+            ? `<button class="pequeno" data-lembrar="${textoSeguro(p.id)}">Lembrar no WhatsApp</button>` : ""}
         </div>`).join("") ||
         '<div class="vazio">Todo mundo está em dia. 🎉</div>';
 
