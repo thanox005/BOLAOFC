@@ -2009,7 +2009,7 @@
         salvarCacheBase(dados);
         desenharAplicativo();
         alternarLogin(false);
-        carregarParteAdmin().catch(() => {});
+        carregarSegundoPlano();
       } catch (erro) {
         if (cache) {
           mostrarMensagem("Sem conexão agora. Mostrando os últimos dados salvos.", "erro");
@@ -2040,6 +2040,7 @@
       salvarCacheBase(dados);
       desenharAplicativo();
       await carregarParteAdmin();
+      carregarGalera().catch(() => {});
       return dados;
     }
 
@@ -2291,7 +2292,7 @@
                 <span class="muted"> · ${textoSeguro(j.fase || "R" + j.rodada)}</span></span>
               ${meu ? `<span class="tag">${textoSeguro(meu)}</span>` : ""}
             </div>
-            ${palpitesDoJogoHtml(j)}
+            <div class="galera" data-j="${textoSeguro(j.id)}"></div>
           </article>`;
         }
 
@@ -2335,7 +2336,7 @@
                 "Palpites até " + textoSeguro(j.limiteExibicao)}</span>
               ${p && !rasc ? '<span class="muted">✓ salvo</span>' : ""}
             </div>
-            ${palpitesDoJogoHtml(j)}
+            <div class="galera" data-j="${textoSeguro(j.id)}"></div>
           </article>`;
     }
 
@@ -2345,7 +2346,32 @@
         const el = $("jogo_" + id);
         if (j && el) el.outerHTML = cardJogoHtml(j);
       });
+      preencherGalera();
       atualizarBarra();
+    }
+
+    // Preenche os "palpites da galera" já carregados em segundo plano.
+    function preencherGalera() {
+      document.querySelectorAll(".galera").forEach(el => {
+        el.innerHTML = palpitesDoJogoHtml({ id: el.dataset.j });
+      });
+    }
+
+    // Busca os palpites da galera sem travar a tela (ficam prontos antes de o membro clicar).
+    async function carregarGalera() {
+      if (!estado.token || !estado.dados) return;
+      const r = await chamarServidorBruto("carregarDados", estado.token, "galera");
+      if (!estado.dados) return;
+      estado.dados.palpitesJogos = r.palpitesJogos || [];
+      preencherGalera();
+      if ($("filtroRankingRodada") && $("filtroRankingRodada").value) desenharRanking();
+    }
+
+    function carregarSegundoPlano() {
+      return Promise.all([
+        carregarParteAdmin().catch(() => {}),
+        carregarGalera().catch(() => {})
+      ]);
     }
 
     function desenharJogos() {
@@ -2386,6 +2412,7 @@
       }
 
       $("listaJogos").innerHTML = jogos.map(cardJogoHtml).join("");
+      preencherGalera();
 
       atualizarBarra();
     }
@@ -4473,6 +4500,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.39#2 · 12/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.39#3 · 12/12/26</footer>
 </body>
 </html>
