@@ -787,6 +787,19 @@
         <button class="abaBotao oculto" id="abaAdmin" data-aba="admin">⚙️ Admin</button>
       </nav>
 
+      <!-- NOVO: tela inicial no fim de temporada (sem aba visível no menu) -->
+      <section id="painelFim" class="painelAba oculto">
+        <div class="card" style="text-align:center;padding:26px 18px">
+          <img src="trofeu.png" alt="" width="96" style="display:block;margin:0 auto 8px;height:auto;max-width:40%" onerror="this.style.display='none'">
+          <div class="tag" style="margin-bottom:10px">FIM DE TEMPORADA</div>
+          <h2 style="margin:4px 0">Temporada encerrada</h2>
+          <p class="muted" id="fimMensagem" style="margin:8px auto 0;max-width:440px"></p>
+          <div class="botoes" style="justify-content:center;margin-top:14px">
+            <button type="button" id="btnFimRanking" class="pequeno">🏆 Temporadas / Campeonatos</button>
+          </div>
+        </div>
+      </section>
+
       <section id="painelJogos" class="painelAba">
         <div class="card">
           <h2>Jogos e palpites</h2>
@@ -794,6 +807,7 @@
             Você ganha 5 pontos pelo placar exato e 3 por acertar vitória,
             empate ou derrota. Preencha quantos quiser e salve todos de uma vez.
           </p>
+          <div id="avisoTempAdmin" class="aviso oculto" style="margin-bottom:10px"></div><!-- NOVO -->
           <div id="chipsRodada" class="chips"></div>
           <select id="filtroRodada" class="oculto">
             <option value="">Todas as rodadas</option>
@@ -807,12 +821,23 @@
 
       <section id="painelRanking" class="painelAba oculto">
         <div class="card">
-          <h2>🏆 Classificação geral</h2>
+          <h2 id="tituloRanking">🏆 Classificação geral</h2><!-- ALTERADO: id -->
+          <!-- NOVO: rankings finais dos campeonatos encerrados -->
+          <div class="botoes noPrint" style="margin:0 0 8px">
+            <button type="button" id="btnTemporadas" class="secundario pequeno oculto">📚 Temporadas / Campeonatos</button>
+          </div>
+          <div id="listaTemporadas" class="oculto noPrint" style="margin:0 0 12px"></div>
+          <div id="rankHistTopo" class="oculto" style="margin:0 0 10px">
+            <div class="linha" style="gap:8px">
+              <div><strong id="rankHistNome"></strong><div class="muted" id="rankHistInfo" style="font-size:12px"></div></div>
+              <button type="button" id="btnRankVoltar" class="secundario pequeno noPrint">← Voltar</button>
+            </div>
+          </div>
           <p class="muted">Desempate: maior número de placares exatos.</p>
-          <label>Classificação
+          <label id="lblFiltroRanking">Classificação<!-- ALTERADO: id -->
             <select id="filtroRankingRodada"><option value="">Geral</option></select>
           </label>
-          <div class="botoes" style="margin:0 0 8px">
+          <div class="botoes" id="botoesRanking" style="margin:0 0 8px"><!-- ALTERADO: id -->
             <button id="btnCopiarRanking" class="secundario pequeno noPrint">📋 Copiar ranking</button>
             <button id="btnModoPrint" class="secundario pequeno noPrint">📸 Modo print</button>
           </div>
@@ -1113,7 +1138,16 @@
               <select id="campEditTitulo"></select>
             </label>
             <div class="botoes"><button type="submit" class="pequeno">Salvar nome</button><button type="button" id="btnExcluirCamp" class="perigo pequeno">Excluir campeonato</button></div>
+            <!-- NOVO: encerrar o campeonato escolhido -->
+            <div id="campEditStatus" class="muted" style="font-size:13px;margin-top:8px"></div>
+            <div class="botoes"><button type="button" id="btnEncerrarCamp" class="perigo pequeno oculto">🏁 Encerrar temporada deste campeonato</button></div>
           </form>
+          <!-- NOVO: início da temporada -->
+          <div style="margin:14px 0 18px;padding:12px;border:1px solid var(--borda);border-radius:14px">
+            <h3 style="margin:0 0 6px">Temporada</h3>
+            <div class="muted" id="tempStatus" style="margin-bottom:8px;font-size:13px"></div>
+            <div class="botoes"><button type="button" id="btnIniciarTemporada" class="pequeno">▶️ Início da temporada</button></div>
+          </div>
           <div style="margin:6px 0 18px">
             <div class="muted">Hall da Fama (aparece na aba Ranking para os membros)</div>
             <button type="button" id="btnHallAtivo" class="secundario pequeno" style="margin-top:6px">Ativar Hall da Fama</button>
@@ -2081,6 +2115,7 @@
         d.usuario.perfil !== "ADMIN");
 
       prepararCamp();
+      aplicarFimTemporada(); // NOVO
       desenharMural();
       aplicarTemaUsuario();
       desenharJogos();
@@ -2475,7 +2510,8 @@
       const agora = new Date();
       const feitos = new Set((d.meusPalpites || []).map(p => String(p.jogoId)));
       const pend = (d.jogos || []).filter(j =>
-        j.status !== "ENCERRADO" && agora < new Date(j.limite) && !feitos.has(String(j.id)));
+        j.status !== "ENCERRADO" && agora < new Date(j.limite) && !feitos.has(String(j.id)) &&
+        j.campStatus !== "encerrado" && j.campStatus !== "pendente"); // ALTERADO
       if (!pend.length) { box.classList.add("oculto"); return; }
 
       pend.sort((a, b) => new Date(a.limite) - new Date(b.limite));
@@ -2528,7 +2564,8 @@
       const sel = $("seletorCamp");
       if (sel && sel.value) return sel.value;
       if (estado.camp) return estado.camp;
-      const c = estado.dados && estado.dados.campeonatos && estado.dados.campeonatos[0];
+      // ALTERADO: reserva só entre campeonatos não encerrados
+      const c = ((estado.dados && estado.dados.campeonatos) || []).find(x => statusCamp(x) !== "encerrado");
       return c ? c.id : "";
     }
 
@@ -2538,16 +2575,19 @@
       const d = estado.dados, u = estado.usuario;
       if (!d || !u || !$("boxHall")) return;
       const ehAdm = u.perfil === "ADMIN";
-      const ativo = !!(d.config && d.config.hallAtivos && d.config.hallAtivos[String(campSelecionado())]);
+      // ALTERADO: o Hall segue o campeonato do Ranking (inclusive o encerrado escolhido em Temporadas)
+      const campH = campRanking();
+      if (!campH) { $("boxHall").classList.add("oculto"); return; }
+      const ativo = !!(d.config && d.config.hallAtivos && d.config.hallAtivos[String(campH)]);
       $("boxHall").classList.toggle("oculto", !(ativo || ehAdm));
       $("tagHall").classList.toggle("oculto", ativo || !ehAdm);
       const b = $("btnHallAtivo");
       if (b) {
-        const nomeCamp = ((d.campeonatos || []).find(c => String(c.id) === String(campSelecionado())) || {}).nome || "";
+        const nomeCamp = ((d.campeonatos || []).find(c => String(c.id) === String(campH)) || {}).nome || ""; // ALTERADO
         b.textContent = (ativo ? "Desativar" : "Ativar") + " Hall da Fama" + (nomeCamp ? " · " + nomeCamp : "");
       }
 
-      const camp = campSelecionado();
+      const camp = campH; // ALTERADO
       const h = ((d.config && d.config.hallCampeoes) || {})[String(camp)] || {};
       renderHallPodio(h);
 
@@ -2624,7 +2664,8 @@
     }
 
     $("btnHallSalvar").addEventListener("click", async () => {
-      const camp = campSelecionado();
+      const camp = campRanking(); // ALTERADO
+      if (!camp) return mostrarMensagem("Escolha um campeonato.", "erro"); // NOVO
       const c = $("hallCampeao").value, v = $("hallVice").value, t3 = $("hallTerceiro").value;
       const ids = [c, v, t3].filter(Boolean);
       if (new Set(ids).size !== ids.length) return mostrarMensagem("Cada posição precisa de uma pessoa diferente.", "erro");
@@ -2638,7 +2679,8 @@
     });
 
     $("btnHallAtivo") && $("btnHallAtivo").addEventListener("click", async () => {
-      const campAtual = campSelecionado();
+      const campAtual = campRanking(); // ALTERADO
+      if (!campAtual) return mostrarMensagem("Escolha um campeonato no Ranking.", "erro"); // NOVO
       const atual = !!(estado.dados.config && estado.dados.config.hallAtivos && estado.dados.config.hallAtivos[String(campAtual)]);
       if (!atual && !confirm("Mostrar o Hall da Fama para todos os membros?")) return;
       try {
@@ -2781,14 +2823,15 @@
       return Math.sign(pm - pv) === Math.sign(rm - rv) ? 3 : 0;
     }
 
-    function rankingRodada(r) {
+    function rankingRodada(r, campId) { // ALTERADO: aceita o campeonato (padrão: o selecionado)
       const d = estado.dados;
-      const lista = rankingBase().map(x => ({
+      if (campId === undefined) campId = estado.camp;
+      const lista = rankingDoCamp(campId).map(x => ({
         usuarioId: x.usuarioId, nome: x.nome,
         pontos: 0, exatos: 0, palpitesFeitos: 0
       }));
 
-      jogosAtuais().filter(j => j.rodada === r && j.status === "ENCERRADO")
+      jogosDoCamp(campId).filter(j => j.rodada === r && j.status === "ENCERRADO") // ALTERADO
         .forEach(j => {
           (d.palpitesJogos || [])
             .filter(p => String(p.jogoId) === String(j.id))
@@ -2810,9 +2853,36 @@
 
     function desenharRanking() {
       const d = estado.dados;
+      // NOVO: campeonato encerrado escolhido em Temporadas / Campeonatos
+      const enc = campsEncerrados();
+      if (estado.campHist && !enc.some(c => String(c.id) === String(estado.campHist))) estado.campHist = "";
+      const hist = !!estado.campHist;
+      const campId = estado.campHist || estado.camp;
+      desenharListaTemporadas();
+      $("rankHistTopo").classList.toggle("oculto", !hist);
+      if (hist) {
+        const c = enc.find(x => String(x.id) === String(campId)) || {};
+        $("rankHistNome").textContent = c.nome || "";
+        $("rankHistInfo").textContent = "Temporada " + (c.temporada || "") +
+          (c.encerradoEm ? " · encerrado em " + String(c.encerradoEm).slice(0, 10) : "") +
+          " · ranking final, não muda mais";
+      }
+      $("tituloRanking").textContent = hist ? "🏆 Ranking final" : (campId ? "🏆 Classificação geral" : "🏆 Ranking");
+      $("lblFiltroRanking").classList.toggle("oculto", !campId);
+      $("botoesRanking").classList.toggle("oculto", !campId);
+      if (!campId) {
+        // Nenhum campeonato ativo: o ranking fica só em Temporadas / Campeonatos.
+        estado.rankingAtual = [];
+        $("listaTemporadas").classList.remove("oculto");
+        $("listaRanking").innerHTML = enc.length
+          ? '<div class="vazio">Temporada encerrada. Escolha um campeonato acima para ver o ranking final.</div>'
+          : '<div class="vazio">Nenhum campeonato ativo no momento.</div>';
+        return;
+      }
+
       const sel = $("filtroRankingRodada");
       const atual = sel.value;
-      const rodadasEnc = [...new Set(jogosAtuais()
+      const rodadasEnc = [...new Set(jogosDoCamp(campId) // ALTERADO
         .filter(j => j.status === "ENCERRADO").map(j => j.rodada))]
         .sort((a, b) => a - b);
       sel.innerHTML = '<option value="">Geral</option>' +
@@ -2820,11 +2890,11 @@
       sel.value = atual;
 
       const ranking = sel.value
-        ? rankingRodada(Number(sel.value))
-        : rankingBase();
+        ? rankingRodada(Number(sel.value), campId) // ALTERADO
+        : rankingDoCamp(campId);                    // ALTERADO
 
       estado.rankingAtual = ranking;
-      estado.rankingTitulo = nomeCamp(estado.camp) +
+      estado.rankingTitulo = nomeCamp(campId) + // ALTERADO
         (sel.value ? " — Rodada " + sel.value : " — Classificação geral");
 
       if (!ranking.length) {
@@ -2919,7 +2989,9 @@
       preencherSelect("editTimeId", times, "Escolha o time");
       preencherSelect("campFinalista", times, "Escolha o clube");
 
-      const camps = (d.campeonatos || []).map(c => ({ value: c.id, texto: c.nome }));
+      // ALTERADO: campeonato encerrado não aparece para cadastrar jogos
+      const camps = (d.campeonatos || []).filter(c => statusCamp(c) !== "encerrado")
+        .map(c => ({ value: c.id, texto: c.nome + (statusCamp(c) === "pendente" ? " (aguardando início)" : "") }));
       ["jogoCamp", "loteCamp"].forEach(id => {
         preencherSelect(id, camps, "Campeonato");
         if (!$(id).value) $(id).value = estado.camp;
@@ -2988,9 +3060,11 @@
       const campsEd = d.campeonatos || [];
       const selEd = $("campEditSel");
       const anteriorEd = selEd.value;
-      selEd.innerHTML = campsEd.map(c => `<option value="${textoSeguro(c.id)}">${textoSeguro(c.nome)}</option>`).join("");
+      // ALTERADO: mostra a situação de cada campeonato
+      selEd.innerHTML = campsEd.map(c => `<option value="${textoSeguro(c.id)}">${textoSeguro(c.nome)}${statusCamp(c) === "encerrado" ? " · encerrado" : statusCamp(c) === "pendente" ? " · aguardando início" : ""}</option>`).join("");
       selEd.value = campsEd.some(c => String(c.id) === anteriorEd) ? anteriorEd : (campsEd[0] ? campsEd[0].id : "");
       if (!$("campEditNome").value && campsEd[0]) $("campEditNome").value = campsEd[0].nome;
+      atualizarCampEditStatus(); // NOVO
       atualizarTitulosAdm();
       desenharPalpitesAdmin();
       atualizarConviteBackup();
@@ -3187,7 +3261,7 @@
 
     $("btnTopRodada").addEventListener("click", async () => {
       try {
-        const r = await executar("topDaRodada", estado.token, campSelecionado(), $("mrRodada").value);
+        const r = await executar("topDaRodada", estado.token, campRanking(), $("mrRodada").value); // ALTERADO
         const lista = r.top || [];
         $("mrLista").innerHTML = lista.length
           ? lista.map((p, i) => `${i + 1}º ${textoSeguro(p.nome)} — ${p.pts} pts (${p.exatos} exatos)`).join("<br>")
@@ -3198,7 +3272,7 @@
 
     $("btnSalvarMelhorRod").addEventListener("click", async () => {
       try {
-        await executar("definirMelhorRodada", estado.token, campSelecionado(), $("mrRodada").value, $("mrUsuario").value);
+        await executar("definirMelhorRodada", estado.token, campRanking(), $("mrRodada").value, $("mrUsuario").value); // ALTERADO
         mostrarMensagem("Melhor da rodada salvo.", "ok");
       } catch (erro) {}
     });
@@ -3263,6 +3337,178 @@
     });
 
 
+    /* ===== Fim de temporada ===== */ // NOVO (bloco inteiro)
+    function statusCamp(c) { return (c && c.status) || "ativo"; }
+
+    function infoTemporada() {
+      const d = estado.dados;
+      return (d && d.config && d.config.temporada) || { ativa: "", encerrada: false, encerradas: [] };
+    }
+
+    function temporadaEncerrada() { return !!infoTemporada().encerrada; }
+
+    function campsEncerrados() {
+      return ((estado.dados && estado.dados.campeonatos) || []).filter(c => statusCamp(c) === "encerrado");
+    }
+
+    // Campeonato mostrado na aba Ranking (encerrado escolhido ou o selecionado).
+    function campRanking() { return estado.campHist || campSelecionado(); }
+
+    function jogosDoCamp(id) {
+      return estado.dados.jogos.filter(j => String(j.campeonatoId) === String(id));
+    }
+
+    function rankingDoCamp(id) {
+      const d = estado.dados;
+      if (d.rankings && d.rankings[id]) return d.rankings[id];
+      return String(id) === String(estado.camp) ? (d.ranking || []) : [];
+    }
+
+    function mensagemFimTemporada() {
+      const enc = infoTemporada().encerradas || [];
+      const ultima = String(enc[enc.length - 1] || "");
+      const prox = /^\d{4}$/.test(ultima) ? String(Number(ultima) + 1) : "";
+      return "Obrigado a todos que participaram da temporada" + (ultima ? " " + ultima : "") + "! " +
+        "O Bolão volta " + (prox ? "em " + prox : "na próxima temporada") + ". " +
+        "Enquanto isso, confiram o Hall da Fama e preparem os palpites.";
+    }
+
+    // Temporada encerrada: membros não veem a aba Jogos e abrem na mensagem de fim de temporada.
+    function aplicarFimTemporada() {
+      const u = estado.usuario;
+      if (!estado.dados || !u) return;
+      const ehAdm = u.perfil === "ADMIN";
+      const fim = temporadaEncerrada();
+      const esconder = fim && !ehAdm;
+      const bJogos = document.querySelector('.abaBotao[data-aba="jogos"]');
+      if (bJogos) bJogos.classList.toggle("oculto", esconder);
+      $("fimMensagem").textContent = mensagemFimTemporada();
+      $("avisoTempAdmin").textContent = "🏁 Temporada encerrada. Os membros não veem esta aba, só a mensagem de fim de temporada. " +
+        "Cadastre os campeonatos novos e use Início da temporada em Admin > Configurações.";
+      $("avisoTempAdmin").classList.toggle("oculto", !(fim && ehAdm));
+      if (esconder && !$("painelJogos").classList.contains("oculto")) selecionarAba("fim");
+      if (!esconder && !$("painelFim").classList.contains("oculto")) selecionarAba("jogos");
+    }
+
+    function desenharListaTemporadas() {
+      const enc = campsEncerrados();
+      $("btnTemporadas").classList.toggle("oculto", !enc.length);
+      const grupos = {};
+      enc.forEach(c => {
+        const t = String(c.temporada || "—");
+        (grupos[t] = grupos[t] || []).push(c);
+      });
+      const nomes = Object.keys(grupos).sort((a, b) => b.localeCompare(a, "pt", { numeric: true }));
+      $("listaTemporadas").innerHTML = enc.length ? nomes.map(t => `
+        <div style="margin:6px 0 10px">
+          <div class="muted" style="font-size:12px;letter-spacing:.5px;margin-bottom:6px">TEMPORADA ${textoSeguro(t)}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            ${grupos[t].map(c => `<button type="button" class="chip ${String(c.id) === String(estado.campHist) ? "ativa" : ""}" data-camp-hist="${textoSeguro(c.id)}">${textoSeguro(c.nome)}</button>`).join("")}
+          </div>
+        </div>`).join("") : '<div class="muted">Nenhum campeonato encerrado ainda.</div>';
+    }
+
+    $("btnTemporadas").addEventListener("click", () => {
+      $("listaTemporadas").classList.toggle("oculto");
+    });
+
+    $("listaTemporadas").addEventListener("click", e => {
+      const b = e.target.closest("[data-camp-hist]");
+      if (!b) return;
+      estado.campHist = b.dataset.campHist;
+      $("filtroRankingRodada").value = "";
+      $("listaTemporadas").classList.add("oculto");
+      desenharRanking();
+      atualizarHall();
+    });
+
+    $("btnRankVoltar").addEventListener("click", () => {
+      estado.campHist = "";
+      $("filtroRankingRodada").value = "";
+      desenharRanking();
+      atualizarHall();
+    });
+
+    $("btnFimRanking").addEventListener("click", () => {
+      selecionarAba("ranking");
+      $("listaTemporadas").classList.remove("oculto");
+    });
+
+    // Admin: situação do campeonato escolhido em "Editar campeonato".
+    function atualizarCampEditStatus() {
+      const c = (estado.dados.campeonatos || []).find(x => String(x.id) === $("campEditSel").value);
+      const st = statusCamp(c);
+      $("campEditStatus").textContent = !c ? "" :
+        st === "encerrado"
+          ? "🔒 Encerrado" + (c.encerradoEm ? " em " + String(c.encerradoEm).slice(0, 10) : "") +
+            " · temporada " + (c.temporada || "") + ". Tudo travado, só leitura."
+          : st === "pendente"
+            ? "⏳ Aguardando o Início da temporada."
+            : "✅ Ativo · temporada " + (c.temporada || "");
+      $("btnEncerrarCamp").classList.toggle("oculto", !c || st !== "ativo");
+      $("btnExcluirCamp").classList.toggle("oculto", !!c && st === "encerrado");
+      desenharTemporadaAdm();
+    }
+
+    function desenharTemporadaAdm() {
+      const t = infoTemporada();
+      const cs = estado.dados.campeonatos || [];
+      const pend = cs.filter(c => statusCamp(c) === "pendente");
+      const ativos = cs.filter(c => statusCamp(c) === "ativo");
+      $("tempStatus").innerHTML = t.encerrada
+        ? "Temporada encerrada. " + (pend.length
+            ? "Prontos para começar: <strong>" + pend.map(c => textoSeguro(c.nome)).join(", ") + "</strong>."
+            : "Cadastre os campeonatos novos em “Novo campeonato” e depois toque em Início da temporada.")
+        : "Temporada ativa: <strong>" + textoSeguro(t.ativa || "2026") + "</strong> · " + ativos.length +
+          " campeonato(s) ativo(s). Para encerrar, escolha cada campeonato em “Editar campeonato” e toque em Encerrar. " +
+          "Quando o último for encerrado, a temporada fecha.";
+    }
+
+    $("btnEncerrarCamp").addEventListener("click", async () => {
+      const id = $("campEditSel").value;
+      const cs = estado.dados.campeonatos || [];
+      const c = cs.find(x => String(x.id) === String(id));
+      if (!c || statusCamp(c) !== "ativo") return mostrarMensagem("Escolha um campeonato ativo.", "erro");
+      const ultimo = cs.filter(x => statusCamp(x) === "ativo").length === 1;
+      const digitado = prompt(
+        "ENCERRAR " + c.nome + "?\n\n" +
+        "Jogos, resultados, horários, palpites e ranking ficam travados (só leitura). " +
+        "O ranking final vai para Temporadas / Campeonatos. Não dá para desfazer." +
+        (ultimo ? "\n\nÉ o último campeonato ativo: a temporada " + (infoTemporada().ativa || "") +
+          " também será encerrada e a aba Jogos some para os membros." : "") +
+        "\n\nPara confirmar, digite o nome exatamente:");
+      if (digitado === null) return;
+      if (norm(digitado) !== norm(c.nome)) {
+        return mostrarMensagem("O nome digitado não confere. Nada foi encerrado.", "erro");
+      }
+      try {
+        const r = await executar("encerrarCampeonato", estado.token, id);
+        await atualizarDadosSemBloqueio();
+        mostrarMensagem(r.temporadaEncerrada
+          ? "Temporada " + r.temporada + " encerrada. Os membros já veem a mensagem de fim de temporada."
+          : c.nome + " encerrado. O ranking final está em Temporadas / Campeonatos.", "ok");
+      } catch (erro) {}
+    });
+
+    $("btnIniciarTemporada").addEventListener("click", async () => {
+      const t = infoTemporada();
+      if (!t.encerrada) {
+        return mostrarMensagem("A temporada " + (t.ativa || "") + " ainda está ativa. Encerre os campeonatos dela antes de iniciar a próxima.", "erro");
+      }
+      const pend = (estado.dados.campeonatos || []).filter(c => statusCamp(c) === "pendente");
+      if (!pend.length) return mostrarMensagem("Cadastre os campeonatos da nova temporada antes de iniciar.", "erro");
+      const nome = prompt("Início da temporada\n\nVão ficar ativos: " + pend.map(c => c.nome).join(", ") +
+        "\n\nDigite o nome da temporada (ex.: 2027):");
+      if (nome === null) return;
+      if (!nome.trim()) return mostrarMensagem("Digite o nome da temporada.", "erro");
+      try {
+        const r = await executar("iniciarTemporada", estado.token, nome.trim());
+        await atualizarDadosSemBloqueio();
+        mostrarMensagem("Temporada " + r.temporada + " iniciada com " + r.campeonatos +
+          " campeonato(s). A aba Jogos voltou para todos.", "ok");
+      } catch (erro) {}
+    });
+
     /* ===== Campeonatos ===== */
     function nomeCamp(id) {
       const c = (estado.dados.campeonatos || []).find(x => String(x.id) === String(id));
@@ -3279,13 +3525,14 @@
     }
 
     function prepararCamp() {
-      const cs = estado.dados.campeonatos || [];
+      // ALTERADO: o seletor mostra só campeonatos não encerrados (encerrados ficam em Temporadas / Campeonatos)
+      const cs = (estado.dados.campeonatos || []).filter(c => statusCamp(c) !== "encerrado");
       if (!cs.some(c => String(c.id) === String(estado.camp))) {
         estado.camp = cs.length ? cs[0].id : "";
       }
       const sel = $("seletorCamp");
       sel.innerHTML = cs.map(c =>
-        `<option value="${textoSeguro(c.id)}">${textoSeguro(c.nome)}</option>`).join("");
+        `<option value="${textoSeguro(c.id)}">${textoSeguro(c.nome)}${statusCamp(c) === "pendente" ? " (aguardando início)" : ""}</option>`).join("");
       sel.value = estado.camp;
       $("barraCamp").classList.toggle("oculto", cs.length < 2);
       ultimaAtividade = Date.now();
@@ -3351,6 +3598,7 @@
 
     $("seletorCamp").addEventListener("change", e => {
       estado.camp = e.target.value;
+      estado.campHist = ""; // NOVO
       estado.rodadaDefinida = false;
       $("filtroRodada").value = "";
       desenharJogos();
@@ -3797,6 +4045,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       const c = (estado.dados.campeonatos || []).find(x => String(x.id) === e.target.value);
       $("campEditNome").value = c ? c.nome : "";
       $("campEditTitulo").value = c ? (c.tituloCampeao || "") : "";
+      atualizarCampEditStatus(); // NOVO
     });
 
     $("formEditCamp").addEventListener("submit", async e => {
@@ -3836,7 +4085,8 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
           $("campTipo").value, $("campFinalista").value, $("campData").value);
         $("formCamp").reset();
         await atualizarDadosSemBloqueio();
-        mostrarMensagem("Campeonato criado com as 4 partidas do chaveamento.", "ok");
+        mostrarMensagem("Campeonato criado com as 4 partidas do chaveamento." +
+          (temporadaEncerrada() ? " Ele fica aguardando o Início da temporada." : ""), "ok"); // ALTERADO
       } catch (erro) {}
     });
 
@@ -4500,6 +4750,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.39#3 · 12/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.40#1 · 18/12/26</footer>
 </body>
 </html>
