@@ -12,27 +12,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Bolão FC">
   <title>Bolão Brasileirão</title>
-  <link rel="preconnect" href="https://script.google.com" crossorigin>
-  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>
-    /* Busca antecipada: começa a pedir os dados ao servidor antes do resto da página carregar. */
-    (function () {
-      try {
-        var t = sessionStorage.getItem("bolaoToken");
-        if (!t || (window.google && google.script)) return;
-        window.__pre = {
-          token: t,
-          p: fetch("https://script.google.com/macros/s/AKfycbyr2erKiDR70B5QDlmdS2PQ5KQt4g_hFqHhnPdA6ySNxZWewrFkH8dhF4kEZbhXUzl9XA/exec", {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ funcao: "carregarDados", args: [t, "base"] })
-          }).then(function (r) { return r.text(); })
-        };
-        window.__pre.p.catch(function () {});
-      } catch (e) {}
-    })();
-  </script>
-
 
   <style>
     :root {
@@ -811,7 +790,7 @@
       <!-- NOVO: tela inicial no fim de temporada (sem aba visível no menu) -->
       <section id="painelFim" class="painelAba oculto">
         <div class="card" style="text-align:center;padding:26px 18px">
-          <img src="trofeu.png" alt="" width="96" decoding="async" style="display:block;margin:0 auto 8px;height:auto;max-width:40%" onerror="this.style.display='none'">
+          <img src="trofeu.png" alt="" width="96" style="display:block;margin:0 auto 8px;height:auto;max-width:40%" onerror="this.style.display='none'">
           <div class="tag" style="margin-bottom:10px">FIM DE TEMPORADA</div>
           <h2 style="margin:4px 0">Temporada encerrada</h2>
           <p class="muted" id="fimMensagem" style="margin:8px auto 0;max-width:440px"></p>
@@ -1562,6 +1541,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbyr2erKiDR70B5QDlmdS2PQ5KQt4g_hFqHhnPdA6ySNxZWewrFkH8dhF4kEZbhXUzl9XA/exec";
 
     let pendentes = 0, overlayTimer = null, semOverlay = false;
+    let acessosEm = 0; // NOVO: última busca da lista de acessos (admin)
 
     function chamarServidor(funcao, ...args) {
       const mostrar = !semOverlay && funcao !== "definirTema";
@@ -1599,23 +1579,16 @@
           "Falta configurar o API_URL no arquivo index.html."));
       }
 
-      let busca;
-      const pre = window.__pre;
-      if (pre && funcao === "carregarDados" && args[0] === pre.token && args[1] === "base") {
-        window.__pre = null; // só vale uma vez; depois busca normal
-        busca = pre.p;
-      } else {
-        busca = fetch(API_URL, {
-          method: "POST",
-          // text/plain evita a verificação prévia (preflight) do navegador
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ funcao: funcao, args: args })
-        }).then(r => r.text());
-      }
-      return busca
+      return fetch(API_URL, {
+        method: "POST",
+        // text/plain evita a verificação prévia (preflight) do navegador
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ funcao: funcao, args: args })
+      })
         .catch(() => {
           throw new Error("Não foi possível conectar ao servidor. Verifique sua internet.");
         })
+        .then(r => r.text())
         .then(texto => {
           let resp;
           try { resp = JSON.parse(texto); }
@@ -2073,7 +2046,8 @@
         alternarLogin(false);
         carregarSegundoPlano();
       } catch (erro) {
-        if (cache) {
+        // NOVO: sessão vencida ou conta desativada vai direto para o login (não fica em dado velho)
+        if (cache && !sessaoInvalida(erro)) {
           mostrarMensagem("Sem conexão agora. Mostrando os últimos dados salvos.", "erro");
           return;
         }
@@ -2081,9 +2055,16 @@
         limparCacheBase();
         estado.token = "";
         estado.usuario = null;
+        estado.dados = null; // NOVO
         alternarLogin(true);
         mostrarMensagem(erro.message || String(erro), "erro");
       }
+    }
+
+    // NOVO: erro do servidor que significa "entre de novo"
+    function sessaoInvalida(erro) {
+      const m = String((erro && erro.message) || erro || "");
+      return /sessão expirou|conta foi desativada/i.test(m);
     }
 
     // Parte do administrador: carrega em segundo plano, depois da tela inicial.
@@ -2137,7 +2118,8 @@
         d.usuario.perfil === "ADMIN" ? "ADMINISTRADOR" : "PARTICIPANTE";
       const ehAdm = d.usuario.perfil === "ADMIN";
       $("btnStatusAcessos").classList.toggle("oculto", !ehAdm);
-      if (ehAdm) atualizarAcessos();
+      // ALTERADO: lista de acessos no máximo 1 vez por minuto (antes, a cada desenho da tela)
+      if (ehAdm && Date.now() - acessosEm > 60000) { acessosEm = Date.now(); atualizarAcessos(); }
 
       $("abaAdmin").classList.toggle("oculto",
         d.usuario.perfil !== "ADMIN");
@@ -3735,7 +3717,10 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       if (document.hidden || !estado.token || !estado.dados) return;
       if (Date.now() - ultimoCarregamento < 60000) return;
       semOverlay = true;
-      try { await atualizarDadosSemBloqueio(); } catch (e) {}
+      try { await atualizarDadosSemBloqueio(); } catch (e) {
+        // NOVO: sessão vencida ao voltar para o app: pede para entrar de novo
+        if (sessaoInvalida(e)) { semOverlay = false; sairLocal("Sua sessão expirou. Entre novamente."); return; }
+      }
       semOverlay = false;
     });
 
@@ -4778,6 +4763,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.40#1 · 18/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.40#2 · 18/12/26</footer>
 </body>
 </html>
