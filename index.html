@@ -50,16 +50,26 @@
     }
     .chip.ativa { background: var(--verde); color: var(--on); border-color: transparent; transform: scale(1.05); }
 
-    /* menu da administração */
-    .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .tile {
-      display: grid; gap: 4px; text-align: left; padding: 16px;
-      background: var(--painel); color: var(--texto);
-      border: 1px solid var(--borda); border-radius: 15px; font-size: 26px;
-    }
-    .tile b { font-size: 15px; }
-    .tile small { color: var(--suave); font-size: 12px; font-weight: 400; }
-    .tile:active { transform: scale(.97); }
+    /* menu da administração (ALTERADO 2.43#1: grupos) */
+    .admTopo { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .admAtalhos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
+    .admAtalho { display: grid; gap: 2px; text-align: left; padding: 10px; background: var(--painel); color: var(--texto); border: 1px solid var(--borda); border-radius: 14px; }
+    .admAtalho b { font-size: 22px; color: var(--verde); }
+    .admAtalho small { color: var(--suave); font-size: 12px; font-weight: 400; line-height: 1.25; }
+    .admAtalho:active, .admItem:active { transform: scale(.98); }
+    .admGrupo { font-size: 13px; color: var(--suave); margin: 14px 4px 6px; }
+    .admLista { background: var(--painel); border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; }
+    .admItem { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 56px; background: none; border: 0; border-radius: 0; border-top: 1px solid var(--borda); color: var(--texto); text-align: left; font-size: 20px; }
+    .admItem:first-child { border-top: 0; }
+    .admItem:disabled { opacity: .55; cursor: default; }
+    .admTxt { flex: 1; display: grid; gap: 2px; min-width: 0; }
+    .admTxt b { font-size: 15px; }
+    .admTxt small { color: var(--suave); font-size: 12px; font-weight: 400; }
+    .admBadge { flex: none; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--painel2); color: var(--verde); border: 1px solid var(--borda); }
+    .admBadge.alerta { color: var(--vermelho); }
+    .zonaPerigo { margin-top: 16px; padding: 12px; border: 1px solid var(--vermelho); border-radius: 14px; }
+    .zonaPerigo .zonaTitulo { font-size: 13px; font-weight: 700; color: var(--vermelho); }
+    .zonaPerigo .botoes { margin-top: 8px; }
 
     /* aviso de sucesso animado */
     #toast {
@@ -966,144 +976,287 @@
       </section>
 
       <section id="painelAdmin" class="painelAba oculto">
-        <div class="card">
-          <h2>⚙️ Administração</h2>
-          <p class="muted">
-            Escolha uma opção.
-          </p>
+
+        <!-- ALTERADO 2.43#1: menu do admin em grupos -->
+        <div id="admInicio">
+          <div class="admTopo">
+            <h2 style="margin:0">⚙️ Administração</h2>
+            <span id="admBolao" class="tag" title="Bolão que você está administrando"></span>
+          </div>
+
+          <div class="admAtalhos">
+            <button type="button" class="admAtalho" data-ir="resultados"><b id="atalhoRes">0</b><small>jogos para lançar resultado</small></button>
+            <button type="button" class="admAtalho" data-ir="lembretes"><b id="atalhoPend">0</b><small>membros sem palpite</small></button>
+            <button type="button" class="admAtalho" data-ir="pagamentos"><b id="atalhoPag">0</b><small>pagamentos pendentes</small></button>
+          </div>
+
+          <div class="admGrupo">Rodada (dia a dia)</div>
+          <div class="admLista">
+            <button type="button" class="admItem" data-ir="resultados"><span>🏁</span><span class="admTxt"><b>Resultados</b><small>lançar e reabrir placares</small></span><span class="admBadge oculto" id="badgeRes"></span></button>
+            <button type="button" class="admItem" data-ir="jogos"><span>⚽</span><span class="admTxt"><b>Jogos e rodadas</b><small>cadastrar, editar, trocar horário</small></span></button>
+            <button type="button" class="admItem" data-ir="lembretes"><span>⏰</span><span class="admTxt"><b>Quem falta palpitar</b><small>lista e lembrete no WhatsApp</small></span><span class="admBadge oculto" id="badgePend"></span></button>
+          </div>
+
+          <div class="admGrupo">Membros</div>
+          <div class="admLista">
+            <button type="button" class="admItem" data-ir="membros"><span>👥</span><span class="admTxt"><b>Membros</b><small>contas, PIN, palpites e acessos</small></span></button>
+            <button type="button" class="admItem" data-ir="pagamentos"><span>💰</span><span class="admTxt"><b>Pagamentos</b><small>valor da entrada e quem pagou</small></span><span class="admBadge alerta oculto" id="badgePag"></span></button>
+            <button type="button" class="admItem" data-ir="convite"><span>🔗</span><span class="admTxt"><b>Convite</b><small>link, código e limite de vagas</small></span></button>
+          </div>
+
+          <div class="admGrupo">Competições</div>
+          <div class="admLista">
+            <button type="button" class="admItem" data-ir="campeonatos"><span>🏆</span><span class="admTxt"><b>Campeonatos</b><small>criar, editar, temporada</small></span></button>
+            <button type="button" class="admItem" data-ir="times"><span>🛡️</span><span class="admTxt"><b>Times</b><small>adicionar, editar, ligar ao site</small></span></button>
+          </div>
+
+          <div class="admGrupo">Comunidade</div>
+          <div class="admLista">
+            <button type="button" class="admItem" data-ir="avisos"><span>📢</span><span class="admTxt"><b>Avisos</b><small>mural para todos</small></span></button>
+            <button type="button" class="admItem" data-ir="titulos"><span>🏅</span><span class="admTxt"><b>Títulos e Hall da Fama</b><small>criar, conceder, mostrar no ranking</small></span></button>
+            <button type="button" class="admItem" data-ir="perfis"><span>🎨</span><span class="admTxt"><b>Avatares e músicas</b><small>catálogo do perfil dos membros</small></span></button>
+            <button type="button" class="admItem" disabled><span>✨</span><span class="admTxt"><b>Skills e créditos</b><small>lugar reservado</small></span><span class="admBadge">em breve</span></button>
+          </div>
+
+          <div class="admGrupo">Ajustes do bolão</div>
+          <div class="admLista">
+            <button type="button" class="admItem" data-ir="regras"><span>⏱️</span><span class="admTxt"><b>Regras de palpite</b><small>prazo para fechar palpites</small></span></button>
+            <button type="button" class="admItem" data-ir="backup"><span>💾</span><span class="admTxt"><b>Backup</b><small>agora ou toda semana</small></span></button>
+          </div>
         </div>
 
-        <div id="admMenu" class="tiles">
-          <button class="tile" data-adm="jogos">⚽<b>Jogos</b><small>cadastrar, editar, excluir</small></button>
-          <button class="tile" data-adm="resultados">🏁<b>Resultados</b><small>lançar placar</small></button>
-          <button class="tile" data-adm="times">🛡️<b>Times</b><small>adicionar e editar</small></button>
-          <button class="tile" data-adm="titulos">🏅<b>Títulos</b><small>criar, conceder, remover</small></button>
-          <button class="tile" data-adm="participantes">👥<b>Participantes</b><small>contas e palpites</small></button>
-          <button class="tile" data-adm="pagamentos">💰<b>Pagamentos</b><small>controle da entrada</small></button>
-          <button class="tile" data-adm="avisos">📢<b>Avisos</b><small>mural para todos</small></button>
-          <button class="tile" data-adm="config">⚙️<b>Configurações</b><small>campeonatos e prazo</small></button>
+        <div id="admVoltar" class="oculto">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+            <button type="button" class="secundario pequeno" id="btnAdmVoltar">← Admin</button>
+            <strong id="admTitulo"></strong>
+          </div>
+          <div id="admAbas" class="chips oculto"></div>
         </div>
 
-        <div id="admVoltar" class="oculto" style="margin-bottom:14px;display:flex;align-items:center;gap:12px">
-          <button class="secundario pequeno" id="btnAdmVoltar">← Menu</button>
-          <strong id="admTitulo"></strong>
-        </div>
-
-        <div class="grade">
-          <div class="card">
-          <h3>Títulos do bolão</h3>
-          <form id="formTitulo">
-            <label>Nome do título
-              <input id="tituloNome" maxlength="40" required placeholder="Ex.: Artilheiro da Final">
-            </label>
-            <label>Quem recebe
-              <select id="tituloCriterio">
-                <option value="todos">Todos os membros</option>
-                <option value="campeao">Campeão (pódio)</option>
-                <option value="vice">Vice (pódio)</option>
-                <option value="terceiro">Terceiro (pódio)</option>
-                <option value="rodada">Melhor da rodada</option>
-                <option value="coracao">Time do coração</option>
-                <option value="manual" selected>Manual (escolho quem recebe)</option>
-              </select>
-            </label>
+        <div class="card oculto" data-adm="resultados">
+          <h3>Registrar resultado</h3>
+          <label id="resCampBox">Campeonato
+            <select id="resCamp"></select>
+          </label>
+          <div class="muted" style="margin:10px 0 4px">Rodada</div>
+          <div id="resRodadas" class="chips"></div>
+          <div class="muted" style="margin:6px 0 8px">Partida</div>
+          <div id="resPartidas"></div>
+          <form id="formResultado" class="oculto">
+            <div id="resTitulo" style="font-weight:800;margin:10px 0 4px"></div>
+            <div class="placarRes">
+              <label style="margin:0"><span id="resNomeM" style="display:block;padding:0;font-weight:400"></span>
+                <input id="resultadoMandante" type="number" inputmode="numeric" min="0" max="30" required>
+              </label>
+              <span>×</span>
+              <label style="margin:0"><span id="resNomeV" style="display:block;padding:0;font-weight:400"></span>
+                <input id="resultadoVisitante" type="number" inputmode="numeric" min="0" max="30" required>
+              </label>
+            </div>
             <div class="botoes">
-              <button type="submit" id="btnSalvarTitulo" class="pequeno">Criar título</button>
-              <button type="button" id="btnCancelarTitulo" class="secundario pequeno oculto">Cancelar edição</button>
+              <button type="submit" id="btnSalvarRes">Salvar resultado</button>
+              <button type="button" id="btnReabrirRes" class="secundario oculto">Reabrir (desfazer)</button>
             </div>
           </form>
-          <div id="titulosLista" style="margin-top:12px"></div>
         </div>
 
-        <div class="card">
-          <h3>Conceder títulos</h3>
-          <form id="formConceder">
-            <label>Título
-              <select id="concTitulo" required></select>
+        <div class="card oculto" data-adm="jogos" data-sub="rodada">
+          <h3>Rodadas e partidas</h3>
+          <p class="muted">Escolha o campeonato e a rodada, depois toque em um jogo para mudar times, data e horário ou placar.
+            No campeonato <strong>Intercontinental</strong>, a chave com os seletores de clube aparece aqui.</p>
+          <label>Campeonato
+            <select id="rodCamp"></select>
+          </label>
+          <div id="rodChips" class="chips" style="margin:10px 0"></div>
+          <div id="rodChave" class="oculto"></div>
+          <div id="rodLista"></div>
+          <div class="botoes">
+            <button type="button" id="btnRodNovo" class="secundario pequeno">+ Novo jogo nesta rodada</button>
+          </div>
+          <form id="formRodada" class="oculto" style="margin-top:14px;border-top:1px solid var(--borda);padding-top:12px">
+            <div id="rodTitulo" style="font-weight:800;margin-bottom:8px"></div>
+            <label>Rodada
+              <input id="rodRodada" type="number" min="1" required>
             </label>
-            <label>Campeonato (opcional)
-              <select id="concCamp"></select>
+            <label>Fase (opcional)
+              <input id="rodFase" list="listaFases" placeholder="Ex.: Quartas, Semi, Final" autocomplete="off">
             </label>
-            <label>Rodada (opcional)
-              <input id="concRodada" type="number" min="1">
+            <datalist id="listaFases">
+              <option value="Oitavas"></option><option value="Quartas"></option>
+              <option value="Semifinal"></option><option value="Final"></option>
+              <option value="Terceiro lugar"></option>
+            </datalist>
+            <label>Mandante
+              <select id="rodMandante" required></select>
             </label>
-            <label>Membros
-              <select id="concMembros" multiple size="5"></select>
+            <label>Visitante
+              <select id="rodVisitante" required></select>
             </label>
-            <label style="display:flex;gap:8px;align-items:center">
-              <input type="checkbox" id="concTodos" style="width:auto"> Todos os membros
-            </label>
-            <div class="botoes"><button type="submit" class="pequeno">Conceder</button></div>
-          </form>
-          <div id="concLista" style="margin-top:12px"></div>
-        </div>
-
-        <div class="card">
-          <h3>Vincular times ao site</h3>
-          <p class="muted">Liga cada time do bolão ao time certo do site (Brasileirão). Você confere antes de salvar.</p>
-          <button type="button" id="btnPuxarTimes" class="pequeno">Puxar times do site</button>
-          <div id="boxVinculo" class="oculto" style="margin-top:12px"></div>
-          <div class="botoes oculto" id="acoesVinculo"><button type="button" id="btnSalvarVinculo" class="pequeno">Salvar vínculos</button></div>
-        </div>
-
-        <div class="card">
-            <h3>Adicionar time</h3>
-            <form id="formTime">
-              <label>Nome do time
-                <input id="timeNome" required>
-              </label>
-              <label>Sigla (ex.: BAH)
-                <input id="timeSigla" maxlength="5" required>
-              </label>
-              <label>URL do escudo (opcional)
-                <input id="timeEscudo" type="url" placeholder="https://...">
-              </label>
-              <div class="muted" style="margin-top:6px">Tema do time (3 cores)</div>
-              <div class="grade" style="margin:6px 0 12px">
-                <label style="margin:0">1ª cor <input id="timeCor1" type="color" value="#c62828"></label>
-                <label style="margin:0">2ª cor <input id="timeCor2" type="color" value="#111111"></label>
-                <label style="margin:0">3ª cor <input id="timeCor3" type="color" value="#ffffff"></label>
+            <div style="margin:12px 0"><div class="muted" style="margin-bottom:6px;font-size:13px">Data e hora (horário de Brasília)</div><input id="rodData" type="hidden"><div class="dtp" data-alvo="rodData"></div></div>
+            <div id="boxPlacarRod">
+              <div class="grade">
+                <label>Gols do mandante
+                  <input id="rodGM" type="number" min="0" max="30" inputmode="numeric">
+                </label>
+                <label>Gols do visitante
+                  <input id="rodGV" type="number" min="0" max="30" inputmode="numeric">
+                </label>
               </div>
-              <label>Tipo
-                <select id="timeTipo"><option value="clube">Clube</option><option value="selecao">Seleção</option></select>
-              </label>
-              <label>País
-                <input id="timePais" list="listaPaises" placeholder="Ex.: Brasil" maxlength="60">
-              </label>
-              <label>Cidade
-                <input id="timeCidade" maxlength="60">
-              </label>
-              <label>Estado
-                <input id="timeEstado" maxlength="60" placeholder="Ex.: Bahia">
-              </label>
-              <datalist id="listaPaises"><option value="Brasil"></option><option value="Argentina"></option><option value="Uruguai"></option><option value="Colômbia"></option><option value="Equador"></option><option value="Paraguai"></option><option value="Chile"></option><option value="Peru"></option><option value="Bolívia"></option><option value="Venezuela"></option><option value="Itália"></option><option value="Espanha"></option><option value="Inglaterra"></option><option value="França"></option><option value="Alemanha"></option><option value="Portugal"></option><option value="Holanda"></option><option value="Arábia Saudita"></option><option value="Egito"></option><option value="México"></option><option value="Estados Unidos"></option><option value="Japão"></option><option value="Catar"></option><option value="Marrocos"></option></datalist>
-              <button type="submit">Cadastrar time</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <h3>Cadastrar jogo</h3>
-            <form id="formJogo">
-              <label>Campeonato
-                <select id="jogoCamp" required></select>
-              </label>
-              <label>Rodada
-                <input id="jogoRodada" type="number" min="1" required>
-              </label>
-              <label>Mandante
-                <select id="jogoMandante" required></select>
-              </label>
-              <label>Visitante
-                <select id="jogoVisitante" required></select>
-              </label>
-              <div style="margin:12px 0"><div class="muted" style="margin-bottom:6px;font-size:13px">Data e hora (horário de Brasília)</div><input id="jogoData" type="hidden"><div class="dtp" data-alvo="jogoData"></div></div>
-              <button type="submit">Cadastrar jogo</button>
-            </form>
+              <div class="muted" style="font-size:12px">Deixe vazio se a partida ainda não aconteceu.</div>
+            </div>
+            <div class="botoes">
+              <button type="submit">Salvar</button>
+              <button type="button" id="btnRodReabrir" class="secundario oculto">Reabrir resultado</button>
+              <button type="button" id="btnRodExcluir" class="perigo oculto">Excluir partida</button>
+              <button type="button" id="btnRodCancelar" class="secundario">Cancelar</button>
+            </div>
+          </form>
+          <div class="zonaPerigo">
+            <div class="zonaTitulo">Zona de perigo</div>
+            <div class="botoes"><button type="button" id="btnRodApagar" class="perigo pequeno">Apagar rodada inteira</button></div>
           </div>
         </div>
 
-        <div class="card">
-          <h3>Campeonatos e configurações</h3>
+        <div class="card oculto" data-adm="jogos" data-sub="novo">
+          <h3>Cadastrar jogo</h3>
+          <form id="formJogo">
+            <label>Campeonato
+              <select id="jogoCamp" required></select>
+            </label>
+            <label>Rodada
+              <input id="jogoRodada" type="number" min="1" required>
+            </label>
+            <label>Mandante
+              <select id="jogoMandante" required></select>
+            </label>
+            <label>Visitante
+              <select id="jogoVisitante" required></select>
+            </label>
+            <div style="margin:12px 0"><div class="muted" style="margin-bottom:6px;font-size:13px">Data e hora (horário de Brasília)</div><input id="jogoData" type="hidden"><div class="dtp" data-alvo="jogoData"></div></div>
+            <button type="submit">Cadastrar jogo</button>
+          </form>
+        </div>
+
+        <div class="card oculto" data-adm="jogos" data-sub="lote">
+          <h3>Cadastrar jogos em lote</h3>
+          <p class="muted">Um jogo por linha, no formato:<br>
+            <strong>rodada;MANDANTE;VISITANTE;dd/MM/aaaa HH:mm</strong><br>
+            Exemplo: 12;FLA;PAL;15/11/2026 16:00<br>
+            Use a sigla ou o nome do time.</p>
+          <label>Campeonato
+            <select id="loteCamp"></select>
+          </label>
+          <form id="formLote">
+            <textarea id="loteTexto" rows="6" required
+              style="width:100%;padding:12px;border:1px solid var(--borda);border-radius:9px;color:var(--texto);background:var(--campo);font:inherit"></textarea>
+            <div class="botoes"><button type="submit">Cadastrar jogos</button></div>
+          </form>
+        </div>
+
+        <div class="card oculto" data-adm="lembretes">
+          <h3>Quem ainda não palpitou</h3>
+          <p class="muted">Participantes com jogos abertos sem palpite.</p>
+          <div id="listaPendentes"></div>
+        </div>
+
+        <div class="card oculto" data-adm="membros" data-sub="lista">
+          <h3>Participantes</h3>
+          <p class="muted">Os participantes criam as próprias contas pelo link de convite. Para excluir de vez, desative primeiro.</p>
+          <div id="listaUsuarios"></div>
+        </div>
+
+        <div class="card oculto" data-adm="membros" data-sub="palpites">
+          <h3>Palpites registrados</h3>
+          <button type="button" id="btnVerPalpites" class="secundario">📋 Ver palpites de um participante</button>
+          <div id="boxVerPalpites" class="oculto" style="margin-top:12px">
+            <label>Participante
+              <select id="histUsuario"></select>
+            </label>
+            <label>Campeonato
+              <select id="histCamp"></select>
+            </label>
+            <label>Rodada
+              <select id="histRodada"></select>
+            </label>
+            <div id="listaPalpitesAdmin" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="card oculto" data-adm="membros" data-sub="acessos">
+          <h3>Registro de entradas</h3>
+          <div class="muted" id="admAcessosResumo" style="margin-bottom:10px">Toque para ver quem entrou e quando.</div>
+          <button type="button" id="btnAdmAcessos" class="secundario">👁 Ver registro de entradas</button>
+        </div>
+
+        <div class="card oculto" data-adm="pagamentos">
+          <h3>Valor da entrada</h3>
+          <form id="formConfigValor">
+            <label>Valor da entrada (R$)
+              <input id="cfgValor" type="number" min="0" step="0.01" required>
+            </label>
+            <button type="submit" class="pequeno">Salvar valor</button>
+          </form>
+        </div>
+
+        <div class="card oculto" data-adm="pagamentos">
+          <h3>Pagamentos</h3>
+          <div id="resumoPagamento" class="aviso"></div>
+          <form id="formPagLote">
+            <label>Cole os nomes de quem pagou (um por linha)
+              <textarea id="pagLoteTexto" rows="4" required
+                style="width:100%;padding:12px;border:1px solid var(--borda);border-radius:9px;color:var(--texto);background:var(--campo);font:inherit"></textarea>
+            </label>
+            <button type="submit">Marcar como pagos</button>
+          </form>
+        </div>
+
+        <div class="card oculto" data-adm="convite">
+          <h3>Convite e vagas</h3>
+          <div id="boxConvite" style="margin:0 0 18px">
+            <div class="muted">Link de convite (já leva o código, ninguém precisa digitar)</div>
+            <input id="linkConvite" readonly style="margin-bottom:8px">
+            <div class="botoes" style="margin-top:0">
+              <button type="button" class="pequeno" id="btnCopiarConvite">Copiar link</button>
+              <button type="button" class="pequeno secundario" id="btnConviteZap">Mensagem pronta (WhatsApp)</button>
+            </div>
+          </div>
+          <div class="muted" id="cfgVagas" style="margin-bottom:8px"></div>
+          <form id="formConvite">
+            <label>Código de convite
+              <input id="cfgConvite" autocomplete="off" required minlength="4" maxlength="30">
+            </label>
+            <label>Limite de participantes
+              <input id="cfgLimite" type="number" min="1" max="500" required>
+            </label>
+            <div class="botoes"><button type="submit" class="pequeno">Salvar convite e limite</button></div>
+          </form>
+        </div>
+
+        <div class="card oculto" data-adm="campeonatos" data-sub="ativos">
+          <h3>Editar campeonato</h3>
+          <form id="formEditCamp">
+            <label>Campeonato
+              <select id="campEditSel"></select>
+            </label>
+            <label>Novo nome
+              <input id="campEditNome" placeholder="Nome do campeonato" required>
+            </label>
+            <label>Título padrão do campeão
+              <select id="campEditTitulo"></select>
+            </label>
+            <div class="botoes"><button type="submit" class="pequeno">Salvar</button></div>
+            <div id="campEditStatus" class="muted" style="font-size:13px;margin-top:8px"></div>
+            <div class="zonaPerigo">
+              <div class="zonaTitulo">Zona de perigo</div>
+              <div class="botoes"><button type="button" id="btnEncerrarCamp" class="perigo pequeno oculto">🏁 Encerrar temporada deste campeonato</button></div>
+              <div class="botoes"><button type="button" id="btnArquivarCamp" class="pequeno oculto">📦 Arquivar campeonato</button></div>
+              <div class="botoes"><button type="button" id="btnExcluirCamp" class="perigo pequeno">Excluir campeonato</button></div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card oculto" data-adm="campeonatos" data-sub="novo">
+          <h3>Novo campeonato</h3>
           <form id="formCamp">
             <label>Novo campeonato
               <input id="campNome" placeholder="Ex.: Copa do Brasil 2026" required>
@@ -1150,173 +1303,15 @@
             </label>
             <button type="submit">Criar campeonato</button>
           </form>
-          <form id="formEditCamp" style="margin-top:14px;border-top:1px solid var(--borda);padding-top:12px">
-            <label>Editar campeonato
-              <select id="campEditSel"></select>
-            </label>
-            <label>Novo nome
-              <input id="campEditNome" placeholder="Nome do campeonato" required>
-            </label>
-            <label>Título padrão do campeão
-              <select id="campEditTitulo"></select>
-            </label>
-            <div class="botoes"><button type="submit" class="pequeno">Salvar nome</button><button type="button" id="btnExcluirCamp" class="perigo pequeno">Excluir campeonato</button></div>
-            <!-- NOVO: encerrar o campeonato escolhido -->
-            <div id="campEditStatus" class="muted" style="font-size:13px;margin-top:8px"></div>
-            <div class="botoes"><button type="button" id="btnEncerrarCamp" class="perigo pequeno oculto">🏁 Encerrar temporada deste campeonato</button></div>
-            <!-- NOVO 2.41#1: arquivar campeonato encerrado -->
-            <div class="botoes"><button type="button" id="btnArquivarCamp" class="pequeno oculto">📦 Arquivar campeonato</button></div>
-          </form>
-          <!-- NOVO: início da temporada -->
-          <div style="margin:14px 0 18px;padding:12px;border:1px solid var(--borda);border-radius:14px">
-            <h3 style="margin:0 0 6px">Temporada</h3>
-            <div class="muted" id="tempStatus" style="margin-bottom:8px;font-size:13px"></div>
-            <div class="botoes"><button type="button" id="btnIniciarTemporada" class="pequeno">▶️ Início da temporada</button></div>
-          </div>
-          <div style="margin:6px 0 18px">
-            <div class="muted">Hall da Fama (aparece na aba Ranking para os membros)</div>
-            <button type="button" id="btnHallAtivo" class="secundario pequeno" style="margin-top:6px">Ativar Hall da Fama</button>
-          </div>
-          <div id="boxConvite" style="margin:6px 0 18px">
-            <div class="muted">Link de convite (já leva o código, ninguém precisa digitar)</div>
-            <input id="linkConvite" readonly style="margin-bottom:8px">
-            <div class="botoes" style="margin-top:0">
-              <button type="button" class="pequeno" id="btnCopiarConvite">Copiar link</button>
-              <button type="button" class="pequeno secundario" id="btnConviteZap">Mensagem pronta (WhatsApp)</button>
-            </div>
-          </div>
-          <div style="margin:6px 0 18px;padding:12px;border:1px solid var(--borda);border-radius:14px">
-            <h3 style="margin:0 0 6px">Avatares e músicas do perfil</h3>
-            <form id="formCatPerfil">
-              <label>Avatares (um link https:// por linha)
-                <textarea id="catAvatares" rows="4" placeholder="https://..."></textarea>
-              </label>
-              <label class="oculto" id="lblMusicas">Músicas (uma por linha, formato nome;link)
-                <textarea id="catTrilhas" rows="4" placeholder="Torcida;https://..."></textarea>
-              </label>
-              <div class="botoes"><button type="submit" class="pequeno">Salvar catálogos</button></div>
-            </form>
-          </div>
-
-          <div style="margin:6px 0 18px;padding:12px;border:1px solid var(--borda);border-radius:14px">
-            <h3 style="margin:0 0 6px">Convite e limite de participantes</h3>
-            <div class="muted" id="cfgVagas" style="margin-bottom:8px"></div>
-            <form id="formConvite">
-              <label>Código de convite
-                <input id="cfgConvite" autocomplete="off" required minlength="4" maxlength="30">
-              </label>
-              <label>Limite de participantes
-                <input id="cfgLimite" type="number" min="1" max="500" required>
-              </label>
-              <div class="botoes"><button type="submit" class="pequeno">Salvar convite e limite</button></div>
-            </form>
-          </div>
-
-          <div style="margin:6px 0 18px;padding:12px;border:1px solid var(--borda);border-radius:14px">
-            <h3 style="margin:0 0 6px">Backup da planilha</h3>
-            <div class="muted" id="cfgBackupStatus" style="margin-bottom:8px">Verificando...</div>
-            <div class="botoes">
-              <button type="button" id="btnBackupAgora" class="pequeno">Fazer backup agora</button>
-              <button type="button" id="btnBackupSemanal" class="secundario pequeno">Backup semanal: ligar</button>
-            </div>
-          </div>
-
-          <form id="formConfig" style="margin-top:18px">
-            <label>Fechar palpites quantos minutos antes do jogo?
-              <input id="cfgPrazo" type="number" min="0" max="180" required>
-            </label>
-            <label>Valor da entrada (R$)
-              <input id="cfgValor" type="number" min="0" step="0.01" required>
-            </label>
-            <button type="submit">Salvar configurações</button>
-          </form>
         </div>
 
-        <div class="card">
-          <h3>Rodadas e partidas</h3>
-          <p class="muted">Escolha o campeonato e a rodada, depois toque em um jogo para editar.
-            No campeonato <strong>Intercontinental</strong>, a chave com os seletores de clube aparece aqui.</p>
-          <label>Campeonato
-            <select id="rodCamp"></select>
-          </label>
-          <div id="rodChips" class="chips" style="margin:10px 0"></div>
-          <div id="rodChave" class="oculto"></div>
-          <div id="rodLista"></div>
-          <div class="botoes">
-            <button type="button" id="btnRodNovo" class="secundario pequeno">+ Novo jogo nesta rodada</button>
-            <button type="button" id="btnRodApagar" class="perigo pequeno">Apagar rodada inteira</button>
-          </div>
-          <form id="formRodada" class="oculto" style="margin-top:14px;border-top:1px solid var(--borda);padding-top:12px">
-            <div id="rodTitulo" style="font-weight:800;margin-bottom:8px"></div>
-            <label>Rodada
-              <input id="rodRodada" type="number" min="1" required>
-            </label>
-            <label>Fase (opcional)
-              <input id="rodFase" list="listaFases" placeholder="Ex.: Quartas, Semi, Final" autocomplete="off">
-            </label>
-            <datalist id="listaFases">
-              <option value="Oitavas"></option><option value="Quartas"></option>
-              <option value="Semifinal"></option><option value="Final"></option>
-              <option value="Terceiro lugar"></option>
-            </datalist>
-            <label>Mandante
-              <select id="rodMandante" required></select>
-            </label>
-            <label>Visitante
-              <select id="rodVisitante" required></select>
-            </label>
-            <div style="margin:12px 0"><div class="muted" style="margin-bottom:6px;font-size:13px">Data e hora (horário de Brasília)</div><input id="rodData" type="hidden"><div class="dtp" data-alvo="rodData"></div></div>
-            <div id="boxPlacarRod">
-              <div class="grade">
-                <label>Gols do mandante
-                  <input id="rodGM" type="number" min="0" max="30" inputmode="numeric">
-                </label>
-                <label>Gols do visitante
-                  <input id="rodGV" type="number" min="0" max="30" inputmode="numeric">
-                </label>
-              </div>
-              <div class="muted" style="font-size:12px">Deixe vazio se a partida ainda não aconteceu.</div>
-            </div>
-            <div class="botoes">
-              <button type="submit">Salvar</button>
-              <button type="button" id="btnRodReabrir" class="secundario oculto">Reabrir resultado</button>
-              <button type="button" id="btnRodExcluir" class="perigo oculto">Excluir partida</button>
-              <button type="button" id="btnRodCancelar" class="secundario">Cancelar</button>
-            </div>
-          </form>
+        <div class="card oculto" data-adm="campeonatos" data-sub="temporada">
+          <h3>Temporada</h3>
+          <div class="muted" id="tempStatus" style="margin-bottom:8px;font-size:13px"></div>
+          <div class="botoes"><button type="button" id="btnIniciarTemporada" class="pequeno">▶️ Início da temporada</button></div>
         </div>
 
-        <div class="card">
-          <h3>Mural de avisos</h3>
-          <form id="formAviso">
-            <label>Novo aviso
-              <textarea id="avisoTexto" rows="3" maxlength="500" required
-                style="width:100%;padding:12px;border:1px solid var(--borda);border-radius:9px;color:var(--texto);background:var(--campo);font:inherit"></textarea>
-            </label>
-            <label>Imagem do aviso (opcional, link https://)
-              <input id="avisoImagem" type="url" placeholder="https://..." autocomplete="off">
-            </label>
-            <label>Link do arquivo ou página (opcional, https://)
-              <input id="avisoLink" type="url" placeholder="https://drive.google.com/..." autocomplete="off">
-            </label>
-            <button type="submit">Publicar aviso</button>
-          </form>
-          <div id="listaAvisosAdmin" style="margin-top:12px"></div>
-        </div>
-
-        <div class="card">
-          <h3>Pagamentos</h3>
-          <div id="resumoPagamento" class="aviso"></div>
-          <form id="formPagLote">
-            <label>Cole os nomes de quem pagou (um por linha)
-              <textarea id="pagLoteTexto" rows="4" required
-                style="width:100%;padding:12px;border:1px solid var(--borda);border-radius:9px;color:var(--texto);background:var(--campo);font:inherit"></textarea>
-            </label>
-            <button type="submit">Marcar como pagos</button>
-          </form>
-        </div>
-
-        <div class="card">
+        <div class="card oculto" data-adm="times" data-sub="lista">
           <h3>Editar time</h3>
           <form id="formEditarTime">
             <label>Time
@@ -1348,90 +1343,155 @@
           </form>
         </div>
 
-        <div class="card">
-          <h3>Cadastrar jogos em lote</h3>
-          <p class="muted">Um jogo por linha, no formato:<br>
-            <strong>rodada;MANDANTE;VISITANTE;dd/MM/aaaa HH:mm</strong><br>
-            Exemplo: 12;FLA;PAL;15/11/2026 16:00<br>
-            Use a sigla ou o nome do time.</p>
-          <label>Campeonato
-            <select id="loteCamp"></select>
-          </label>
-          <form id="formLote">
-            <textarea id="loteTexto" rows="6" required
-              style="width:100%;padding:12px;border:1px solid var(--borda);border-radius:9px;color:var(--texto);background:var(--campo);font:inherit"></textarea>
-            <div class="botoes"><button type="submit">Cadastrar jogos</button></div>
+        <div class="card oculto" data-adm="times" data-sub="novo">
+          <h3>Adicionar time</h3>
+          <form id="formTime">
+            <label>Nome do time
+              <input id="timeNome" required>
+            </label>
+            <label>Sigla (ex.: BAH)
+              <input id="timeSigla" maxlength="5" required>
+            </label>
+            <label>URL do escudo (opcional)
+              <input id="timeEscudo" type="url" placeholder="https://...">
+            </label>
+            <div class="muted" style="margin-top:6px">Tema do time (3 cores)</div>
+            <div class="grade" style="margin:6px 0 12px">
+              <label style="margin:0">1ª cor <input id="timeCor1" type="color" value="#c62828"></label>
+              <label style="margin:0">2ª cor <input id="timeCor2" type="color" value="#111111"></label>
+              <label style="margin:0">3ª cor <input id="timeCor3" type="color" value="#ffffff"></label>
+            </div>
+            <label>Tipo
+              <select id="timeTipo"><option value="clube">Clube</option><option value="selecao">Seleção</option></select>
+            </label>
+            <label>País
+              <input id="timePais" list="listaPaises" placeholder="Ex.: Brasil" maxlength="60">
+            </label>
+            <label>Cidade
+              <input id="timeCidade" maxlength="60">
+            </label>
+            <label>Estado
+              <input id="timeEstado" maxlength="60" placeholder="Ex.: Bahia">
+            </label>
+            <datalist id="listaPaises"><option value="Brasil"></option><option value="Argentina"></option><option value="Uruguai"></option><option value="Colômbia"></option><option value="Equador"></option><option value="Paraguai"></option><option value="Chile"></option><option value="Peru"></option><option value="Bolívia"></option><option value="Venezuela"></option><option value="Itália"></option><option value="Espanha"></option><option value="Inglaterra"></option><option value="França"></option><option value="Alemanha"></option><option value="Portugal"></option><option value="Holanda"></option><option value="Arábia Saudita"></option><option value="Egito"></option><option value="México"></option><option value="Estados Unidos"></option><option value="Japão"></option><option value="Catar"></option><option value="Marrocos"></option></datalist>
+            <button type="submit">Cadastrar time</button>
           </form>
         </div>
 
-        <div class="card">
-          <h3>Registrar resultado</h3>
-          <label id="resCampBox">Campeonato
-            <select id="resCamp"></select>
-          </label>
-          <div class="muted" style="margin:10px 0 4px">Rodada</div>
-          <div id="resRodadas" class="chips"></div>
-          <div class="muted" style="margin:6px 0 8px">Partida</div>
-          <div id="resPartidas"></div>
-          <form id="formResultado" class="oculto">
-            <div id="resTitulo" style="font-weight:800;margin:10px 0 4px"></div>
-            <div class="placarRes">
-              <label style="margin:0"><span id="resNomeM" style="display:block;padding:0;font-weight:400"></span>
-                <input id="resultadoMandante" type="number" inputmode="numeric" min="0" max="30" required>
-              </label>
-              <span>×</span>
-              <label style="margin:0"><span id="resNomeV" style="display:block;padding:0;font-weight:400"></span>
-                <input id="resultadoVisitante" type="number" inputmode="numeric" min="0" max="30" required>
-              </label>
-            </div>
+        <div class="card oculto" data-adm="times" data-sub="site">
+          <h3>Vincular times ao site</h3>
+          <p class="muted">Liga cada time do bolão ao time certo do site (Brasileirão). Você confere antes de salvar.</p>
+          <button type="button" id="btnPuxarTimes" class="pequeno">Puxar times do site</button>
+          <div id="boxVinculo" class="oculto" style="margin-top:12px"></div>
+          <div class="botoes oculto" id="acoesVinculo"><button type="button" id="btnSalvarVinculo" class="pequeno">Salvar vínculos</button></div>
+        </div>
+
+        <div class="card oculto" data-adm="avisos">
+          <h3>Mural de avisos</h3>
+          <form id="formAviso">
+            <label>Novo aviso
+              <textarea id="avisoTexto" rows="3" maxlength="500" required
+                style="width:100%;padding:12px;border:1px solid var(--borda);border-radius:9px;color:var(--texto);background:var(--campo);font:inherit"></textarea>
+            </label>
+            <label>Imagem do aviso (opcional, link https://)
+              <input id="avisoImagem" type="url" placeholder="https://..." autocomplete="off">
+            </label>
+            <label>Link do arquivo ou página (opcional, https://)
+              <input id="avisoLink" type="url" placeholder="https://drive.google.com/..." autocomplete="off">
+            </label>
+            <button type="submit">Publicar aviso</button>
+          </form>
+          <div id="listaAvisosAdmin" style="margin-top:12px"></div>
+        </div>
+
+          <div class="card oculto" data-adm="titulos" data-sub="titulos">
+          <h3>Títulos do bolão</h3>
+          <form id="formTitulo">
+            <label>Nome do título
+              <input id="tituloNome" maxlength="40" required placeholder="Ex.: Artilheiro da Final">
+            </label>
+            <label>Quem recebe
+              <select id="tituloCriterio">
+                <option value="todos">Todos os membros</option>
+                <option value="campeao">Campeão (pódio)</option>
+                <option value="vice">Vice (pódio)</option>
+                <option value="terceiro">Terceiro (pódio)</option>
+                <option value="rodada">Melhor da rodada</option>
+                <option value="coracao">Time do coração</option>
+                <option value="manual" selected>Manual (escolho quem recebe)</option>
+              </select>
+            </label>
             <div class="botoes">
-              <button type="submit" id="btnSalvarRes">Salvar resultado</button>
-              <button type="button" id="btnReabrirRes" class="secundario oculto">Reabrir (desfazer)</button>
+              <button type="submit" id="btnSalvarTitulo" class="pequeno">Criar título</button>
+              <button type="button" id="btnCancelarTitulo" class="secundario pequeno oculto">Cancelar edição</button>
             </div>
           </form>
+          <div id="titulosLista" style="margin-top:12px"></div>
         </div>
 
-        <div class="card">
-          <h3>Horário de partida</h3>
-          <form id="formHorario">
-            <label>Partida
-              <select id="horarioJogo" required></select>
+        <div class="card oculto" data-adm="titulos" data-sub="conceder">
+          <h3>Conceder títulos</h3>
+          <form id="formConceder">
+            <label>Título
+              <select id="concTitulo" required></select>
             </label>
-            <label>Novo horário
-              <input id="novoHorario" type="datetime-local" required>
+            <label>Campeonato (opcional)
+              <select id="concCamp"></select>
             </label>
-            <button type="submit">Alterar horário</button>
+            <label>Rodada (opcional)
+              <input id="concRodada" type="number" min="1">
+            </label>
+            <label>Membros
+              <select id="concMembros" multiple size="5"></select>
+            </label>
+            <label style="display:flex;gap:8px;align-items:center">
+              <input type="checkbox" id="concTodos" style="width:auto"> Todos os membros
+            </label>
+            <div class="botoes"><button type="submit" class="pequeno">Conceder</button></div>
           </form>
+          <div id="concLista" style="margin-top:12px"></div>
         </div>
 
-        <div class="card">
-          <h3>Quem ainda não palpitou</h3>
-          <p class="muted">Participantes com jogos abertos sem palpite.</p>
-          <div id="listaPendentes"></div>
-        </div>
-
-        <div class="card">
-          <h3>Participantes</h3>
-          <p class="muted">Os participantes criam as próprias contas pelo link de convite. Para excluir de vez, desative primeiro.</p>
-          <div id="listaUsuarios"></div>
-        </div>
-
-        <div class="card">
-          <h3>Palpites registrados</h3>
-          <button type="button" id="btnVerPalpites" class="secundario">📋 Ver palpites de um participante</button>
-          <div id="boxVerPalpites" class="oculto" style="margin-top:12px">
-            <label>Participante
-              <select id="histUsuario"></select>
-            </label>
-            <label>Campeonato
-              <select id="histCamp"></select>
-            </label>
-            <label>Rodada
-              <select id="histRodada"></select>
-            </label>
-            <div id="listaPalpitesAdmin" style="margin-top:10px"></div>
+        <div class="card oculto" data-adm="titulos" data-sub="hall">
+          <h3>Hall da Fama</h3>
+          <div>
+            <div class="muted">Mostra os campeões na aba Ranking para os membros.</div>
+            <button type="button" id="btnHallAtivo" class="secundario pequeno" style="margin-top:6px">Ativar Hall da Fama</button>
           </div>
         </div>
+
+        <div class="card oculto" data-adm="perfis">
+          <h3>Avatares e músicas do perfil</h3>
+          <form id="formCatPerfil">
+            <label>Avatares (um link https:// por linha)
+              <textarea id="catAvatares" rows="4" placeholder="https://..."></textarea>
+            </label>
+            <label class="oculto" id="lblMusicas">Músicas (uma por linha, formato nome;link)
+              <textarea id="catTrilhas" rows="4" placeholder="Torcida;https://..."></textarea>
+            </label>
+            <div class="botoes"><button type="submit" class="pequeno">Salvar catálogos</button></div>
+          </form>
+        </div>
+
+        <div class="card oculto" data-adm="regras">
+          <h3>Regras de palpite</h3>
+          <form id="formConfig">
+            <label>Fechar palpites quantos minutos antes do jogo?
+              <input id="cfgPrazo" type="number" min="0" max="180" required>
+            </label>
+            <button type="submit" class="pequeno">Salvar prazo</button>
+          </form>
+        </div>
+
+        <div class="card oculto" data-adm="backup">
+          <h3>Backup da planilha</h3>
+          <div class="muted" id="cfgBackupStatus" style="margin-bottom:8px">Verificando...</div>
+          <div class="botoes">
+            <button type="button" id="btnBackupAgora" class="pequeno">Fazer backup agora</button>
+            <button type="button" id="btnBackupSemanal" class="secundario pequeno">Backup semanal: ligar</button>
+          </div>
+        </div>
+
       </section>
     </section>
   </main>
@@ -2142,7 +2202,7 @@
       $("perfilUsuario").textContent =
         d.usuario.perfil === "ADMIN" ? "ADMINISTRADOR" : "PARTICIPANTE";
       const ehAdm = d.usuario.perfil === "ADMIN";
-      $("btnStatusAcessos").classList.toggle("oculto", !ehAdm);
+      $("btnStatusAcessos").classList.add("oculto"); // ALTERADO 2.43#1: acessos ficam em Admin > Membros > Acessos
       // ALTERADO: lista de acessos no máximo 1 vez por minuto (antes, a cada desenho da tela)
       if (ehAdm && Date.now() - acessosEm > 60000) { acessosEm = Date.now(); atualizarAcessos(); }
 
@@ -3155,10 +3215,7 @@
 
       desenharResultados();
       desenharRodadasAdm();
-      preencherSelect("horarioJogo", jogos.filter(j => {
-        const jogo = d.jogos.find(x => String(x.id) === String(j.value));
-        return jogo && jogo.status !== "ENCERRADO";
-      }), "Escolha a partida");
+      atualizarInicioAdm(); // NOVO 2.43#1
 
       $("listaPendentes").innerHTML = (d.pendentes || []).map(p => `
         <div class="linha">
@@ -3458,17 +3515,6 @@
       } catch (erro) {}
     });
 
-    $("formHorario").addEventListener("submit", async e => {
-      e.preventDefault();
-
-      try {
-        await executar("editarHorarioJogo", estado.token,
-          $("horarioJogo").value, $("novoHorario").value);
-        $("formHorario").reset();
-        await atualizarDadosSemBloqueio();
-        mostrarMensagem("Horário atualizado.", "ok");
-      } catch (erro) {}
-    });
 
 
     /* ===== Fim de temporada ===== */ // NOVO (bloco inteiro)
@@ -3518,7 +3564,7 @@
       if (bJogos) bJogos.classList.toggle("oculto", esconder);
       $("fimMensagem").textContent = mensagemFimTemporada();
       $("avisoTempAdmin").textContent = "🏁 Temporada encerrada. Os membros não veem esta aba, só a mensagem de fim de temporada. " +
-        "Cadastre os campeonatos novos e use Início da temporada em Admin > Configurações.";
+        "Cadastre os campeonatos novos e use Início da temporada em Admin > Campeonatos > Temporada.";
       $("avisoTempAdmin").classList.toggle("oculto", !(fim && ehAdm));
       if (esconder && !$("painelJogos").classList.contains("oculto")) selecionarAba("fim");
       if (!esconder && !$("painelFim").classList.contains("oculto")) selecionarAba("jogos");
@@ -4377,14 +4423,21 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       } catch (erro) {}
     });
 
-    $("formConfig").addEventListener("submit", async e => {
+    // ALTERADO 2.43#1: prazo (Regras de palpite) e valor (Pagamentos) ficam em telas separadas
+    // Cada tela grava o próprio campo e repete o valor já salvo do outro.
+    async function salvarConfigAdm(e, prazo, valor, msg) {
       e.preventDefault();
       try {
-        await executar("salvarConfig", estado.token, $("cfgPrazo").value, $("cfgValor").value);
+        await executar("salvarConfig", estado.token, prazo, valor);
         await atualizarDadosSemBloqueio();
-        mostrarMensagem("Configurações salvas.", "ok");
+        mostrarMensagem(msg, "ok");
       } catch (erro) {}
-    });
+    }
+    const cfgAtual = () => (estado.dados && estado.dados.config) || {};
+    $("formConfig").addEventListener("submit", e =>
+      salvarConfigAdm(e, $("cfgPrazo").value, cfgAtual().valorEntrada, "Prazo salvo."));
+    $("formConfigValor").addEventListener("submit", e =>
+      salvarConfigAdm(e, cfgAtual().prazoMin, $("cfgValor").value, "Valor da entrada salvo."));
 
     $("formAviso").addEventListener("submit", async e => {
       e.preventDefault();
@@ -4692,6 +4745,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
     function desenharAcessos(r) {
       r = { total: r.total || 0, porNome: r.porNome || [] };
       $("btnStatusAcessos").textContent = "👁 Acessos: " + r.total;
+      $("admAcessosResumo").textContent = r.total + " entrada(s) registradas · " + r.porNome.length + " participante(s).";
       $("resumoAcessos").textContent = r.total + " entrada(s) · " +
         r.porNome.length + " participante(s). Toque no nome para ver por mês.";
       $("porNomeAcessos").innerHTML = r.porNome.length
@@ -4709,6 +4763,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
         : '<div class="vazio">Nenhum acesso registrado ainda.</div>';
     }
 
+    $("btnAdmAcessos").addEventListener("click", () => $("btnStatusAcessos").click());
     $("btnStatusAcessos").addEventListener("click", () => {
       $("modalAcessos").classList.remove("oculto");
       atualizarAcessos();
@@ -4940,39 +4995,73 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
 
     document.querySelectorAll(".dtp").forEach(montarDtp);
 
-    /* ===== Administração em menu ===== */
-    const ADM_GRUPOS = {
-      "Títulos do bolão": "titulos", "Conceder títulos": "titulos",
-      "Vincular times ao site": "times", "Adicionar time": "times", "Editar time": "times",
-      "Cadastrar jogo": "jogos", "Cadastrar jogos em lote": "jogos",
-      "Rodadas e partidas": "jogos", "Editar ou excluir partida": "jogos",
-      "Registrar resultado": "resultados",
-      "Participantes": "participantes", "Quem ainda não palpitou": "participantes",
-      "Palpites registrados": "participantes",
-      "Pagamentos": "pagamentos", "Mural de avisos": "avisos",
-      "Campeonatos e configurações": "config"
-    };
-    const ADM_TITULOS = {
-      jogos: "⚽ Jogos", resultados: "🏁 Resultados", times: "🛡️ Times",
-      participantes: "👥 Participantes", pagamentos: "💰 Pagamentos",
-      avisos: "📢 Avisos", config: "⚙️ Configurações"
+    /* ===== Administração em menu (ALTERADO 2.43#1: grupos e abas) ===== */
+    // Cada cartão do admin tem data-adm (tela) e, quando a tela tem abas, data-sub (aba).
+    const ADM_TELAS = {
+      resultados: { t: "🏁 Resultados" },
+      jogos: { t: "⚽ Jogos e rodadas", abas: [["rodada", "Por rodada"], ["novo", "Novo jogo"], ["lote", "Em lote"]] },
+      lembretes: { t: "⏰ Quem falta palpitar" },
+      membros: { t: "👥 Membros", abas: [["lista", "Lista"], ["palpites", "Palpites"], ["acessos", "Acessos"]] },
+      pagamentos: { t: "💰 Pagamentos" },
+      convite: { t: "🔗 Convite" },
+      campeonatos: { t: "🏆 Campeonatos", abas: [["ativos", "Editar"], ["novo", "Novo"], ["temporada", "Temporada"]] },
+      times: { t: "🛡️ Times", abas: [["lista", "Editar"], ["novo", "Novo time"], ["site", "Ligar ao site"]] },
+      avisos: { t: "📢 Avisos" },
+      titulos: { t: "🏅 Títulos e Hall da Fama", abas: [["titulos", "Títulos"], ["conceder", "Conceder"], ["hall", "Hall da Fama"]] },
+      perfis: { t: "🎨 Avatares e músicas" },
+      regras: { t: "⏱️ Regras de palpite" },
+      backup: { t: "💾 Backup" }
     };
 
-    function abrirAdm(g) {
-      document.querySelectorAll("#painelAdmin .card").forEach(c => {
-        const h3 = c.querySelector("h3");
-        const grupo = h3 ? (ADM_GRUPOS[h3.textContent.trim()] || "x") : "intro";
-        c.classList.toggle("oculto", grupo === "intro" ? !!g : grupo !== g);
+    function abrirAdm(g, sub) {
+      const tela = ADM_TELAS[g] ? g : "";
+      const abas = tela ? (ADM_TELAS[tela].abas || []) : [];
+      if (abas.length && !abas.some(a => a[0] === sub)) sub = abas[0][0];
+      if (!abas.length) sub = "";
+      document.querySelectorAll("#painelAdmin [data-adm]").forEach(c => {
+        const ok = !!tela && c.dataset.adm === tela && (!c.dataset.sub || c.dataset.sub === sub);
+        c.classList.toggle("oculto", !ok);
       });
-      $("admMenu").classList.toggle("oculto", !!g);
-      $("admVoltar").classList.toggle("oculto", !g);
-      $("admTitulo").textContent = g ? ADM_TITULOS[g] : "";
-      if (g === "config") atualizarStatusBackup();
+      $("admInicio").classList.toggle("oculto", !!tela);
+      $("admVoltar").classList.toggle("oculto", !tela);
+      $("admTitulo").textContent = tela ? ADM_TELAS[tela].t : "";
+      $("admAbas").innerHTML = abas.map(a =>
+        `<button type="button" class="chip${a[0] === sub ? " ativa" : ""}" data-sub="${a[0]}">${a[1]}</button>`).join("");
+      $("admAbas").classList.toggle("oculto", !abas.length);
+      $("admAbas").dataset.tela = tela;
+      if (tela === "backup") atualizarStatusBackup();
+      if (tela === "membros" && sub === "acessos") atualizarAcessos();
       window.scrollTo({ top: 0 });
     }
 
-    document.querySelectorAll("#admMenu .tile").forEach(b =>
-      b.addEventListener("click", () => abrirAdm(b.dataset.adm)));
+    // Números do topo do admin e selos dos itens.
+    function atualizarInicioAdm() {
+      const d = estado.dados;
+      if (!d || !estado.usuario || estado.usuario.perfil !== "ADMIN") return;
+      const agora = new Date();
+      const nRes = (d.jogos || []).filter(j => j.status !== "ENCERRADO" && j.dataHora && new Date(j.dataHora) <= agora).length;
+      const nPend = (d.pendentes || []).length;
+      const nPag = (d.usuarios || []).filter(u => u.perfil !== "ADMIN" && u.ativo && !u.pagou).length;
+      const marcar = (id, n, txt) => {
+        $(id).textContent = n ? txt : "";
+        $(id).classList.toggle("oculto", !n);
+      };
+      $("atalhoRes").textContent = nRes;
+      $("atalhoPend").textContent = nPend;
+      $("atalhoPag").textContent = nPag;
+      marcar("badgeRes", nRes, nRes + (nRes === 1 ? " jogo" : " jogos"));
+      marcar("badgePend", nPend, String(nPend));
+      marcar("badgePag", nPag, nPag + (nPag === 1 ? " pendente" : " pendentes"));
+      const cod = (d.config && d.config.convite) || "";
+      $("admBolao").textContent = cod ? "Bolão: " + cod : "Bolão";
+    }
+
+    document.querySelectorAll("#admInicio [data-ir]").forEach(b =>
+      b.addEventListener("click", () => abrirAdm(b.dataset.ir)));
+    $("admAbas").addEventListener("click", e => {
+      const b = e.target.closest("[data-sub]");
+      if (b) abrirAdm($("admAbas").dataset.tela, b.dataset.sub);
+    });
     $("btnAdmVoltar").addEventListener("click", () => abrirAdm(""));
     abrirAdm("");
 
@@ -4992,6 +5081,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.42#1 · 19/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.43#1 · 19/12/26</footer>
 </body>
 </html>
