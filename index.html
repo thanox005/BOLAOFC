@@ -1108,21 +1108,44 @@
             <label>Novo campeonato
               <input id="campNome" placeholder="Ex.: Copa do Brasil 2026" required>
             </label>
+            <!-- ALTERADO 2.42#1: tipos de campeonato ativados -->
             <label>Tipo
               <select id="campTipo">
-                <option value="intercontinental" selected>Intercontinental (finalista garantido)</option>
-                <option disabled>Pontos corridos (em breve)</option>
-                <option disabled>Mata-mata nível 3 (em breve)</option>
-                <option disabled>Mata-mata nível 4 (em breve)</option>
-                <option disabled>Grupos + mata-mata (em breve)</option>
-                <option disabled>Mata-mata ida e volta (em breve)</option>
-                <option disabled>Pontos corridos + final (em breve)</option>
+                <option value="pontos" selected>Pontos corridos</option>
+                <option value="mata3">Mata-mata nível 3 (quartas, 8 clubes)</option>
+                <option value="mata4">Mata-mata nível 4 (oitavas, 16 clubes)</option>
+                <option value="grupos">Grupos + mata-mata</option>
+                <option value="idavolta">Mata-mata ida e volta</option>
+                <option value="pontosfinal">Pontos corridos + final</option>
+                <option value="intercontinental">Intercontinental (finalista garantido)</option>
               </select>
             </label>
-            <label>Clube que já está na final
+            <div id="campTipoInfo" class="muted" style="font-size:13px;margin:-4px 0 6px"></div>
+            <label id="lblCampRodPontos" class="oculto"><span id="txtCampRodPontos">Rodadas da fase de pontos corridos</span>
+              <input id="campRodPontos" type="number" min="1" max="60" inputmode="numeric">
+            </label>
+            <label id="lblCampInicio" class="oculto">Mata-mata começa em
+              <select id="campInicio">
+                <option value="4">Oitavas (16 clubes)</option><option value="3">Quartas (8 clubes)</option>
+                <option value="2">Semifinal (4 clubes)</option><option value="1">Final</option>
+              </select>
+            </label>
+            <label id="lblCampIdaVolta" class="oculto" style="display:flex;gap:8px;align-items:center">
+              <input type="checkbox" id="campIdaVolta" style="width:auto;margin:0"> Jogos de ida e volta
+            </label>
+            <label id="lblCampFinalUnica" class="oculto" style="display:flex;gap:8px;align-items:center">
+              <input type="checkbox" id="campFinalUnica" style="width:auto;margin:0" checked> Final em jogo único
+            </label>
+            <label id="lblCampTerceiro" class="oculto" style="display:flex;gap:8px;align-items:center">
+              <input type="checkbox" id="campTerceiro" style="width:auto;margin:0"> Disputa de 3º lugar
+            </label>
+            <label id="lblCampRankGeral" class="oculto" style="display:flex;gap:8px;align-items:center">
+              <input type="checkbox" id="campRankGeral" style="width:auto;margin:0" checked> Mostrar classificação geral (soma das duas partes)
+            </label>
+            <label id="lblCampFinalista" class="oculto">Clube que já está na final
               <select id="campFinalista"></select>
             </label>
-            <label>Data e hora padrão das partidas (horário de Brasília)
+            <label id="lblCampData" class="oculto"><span id="txtCampData">Data e hora da 1ª rodada do mata-mata</span> (horário de Brasília)
               <input id="campData" type="datetime-local">
             </label>
             <button type="submit">Criar campeonato</button>
@@ -2166,20 +2189,21 @@
         style="width:26px;height:26px;object-fit:contain;flex:none">`;
     }
 
+    // ALTERADO 2.42#1: chave genérica (qualquer nível, ida e volta, 3º lugar). Também serve ao Intercontinental.
+    // Campeonato só de mata-mata: a chave substitui as rodadas. Misto: aparece no chip "Mata-mata".
     function desenharChaveIntercontinental() {
       const box = $("chaveIntercontinental");
       if (!box) return;
-      const camp = (estado.dados.campeonatos || []).find(c => String(c.id) === String(campSelecionado()));
-      const ehInter = !!camp && camp.tipo === "intercontinental";
-      box.classList.toggle("oculto", !ehInter);
-      $("chipsRodada").classList.toggle("oculto", ehInter);
-      if (!ehInter) return;
+      const campId = campSelecionado();
+      const soChave = campSoChave(campId);
+      const verChave = soChave || (campMisto(campId) && $("filtroRodada").value === "mata");
+      box.classList.toggle("oculto", !verChave);
+      $("chipsRodada").classList.toggle("oculto", soChave);
+      if (!verChave) return;
 
       const admin = !!estado.usuario && estado.usuario.perfil === "ADMIN";
       const meus = estado.dados.meusPalpites || [];
-      const jogos = jogosAtuais();
-      const fase = f => jogos.filter(j => j.fase === f)
-        .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora));
+      const jogos = jogosAtuais().filter(ehJogoChave);
 
       const linhaClube = (j, lado) => {
         const nome = lado === "m" ? j.mandante : j.visitante;
@@ -2210,32 +2234,55 @@
           meu = `<div class="muted" style="font-size:11px;margin-top:4px">você: ${p.golsMandante}×${p.golsVisitante} · ${pts} pt${pts === 1 ? "" : "s"}</div>`;
         }
         return `<div class="jogo compacto" style="min-width:260px;margin:0 0 10px">
-          <div class="muted" style="font-size:12px;margin-bottom:6px;white-space:nowrap">📅 ${textoSeguro(quando(j).dia)} · ⏰ <strong style="color:var(--texto);font-size:14px">${textoSeguro(quando(j).hora)}</strong></div>
+          <div class="muted" style="font-size:12px;margin-bottom:6px;white-space:nowrap">${rotuloPerna(j)}📅 ${textoSeguro(quando(j).dia)} · ⏰ <strong style="color:var(--texto);font-size:14px">${textoSeguro(quando(j).hora)}</strong></div>
           ${linhaClube(j, "m")}${linhaClube(j, "v")}${meu}
         </div>`;
       };
 
-      const coluna = (titulo, lista, destaque) => `<div style="flex:0 0 auto">
-          <div class="rodTit" style="${destaque ? "color:var(--verde)" : ""}">${titulo}</div>
-          ${lista.length ? lista.map(cartao).join("") : '<div class="muted" style="font-size:12px">Sem jogos</div>'}
-        </div>`;
-
       box.innerHTML = `<div class="muted" style="margin:6px 0 2px">Chaveamento</div>
-        <div style="display:flex;gap:18px;overflow-x:auto;padding:8px 0 12px;align-items:center">
-          ${coluna("Quartas", fase("Quartas"))}
-          ${coluna("Semifinal", fase("Semifinal"))}
-          ${coluna("Final", fase("Final"), true)}
+        <div style="display:flex;gap:18px;overflow-x:auto;padding:8px 0 12px;align-items:flex-start">
+          ${colunasChave(jogos, cartao)}
         </div>`;
+    }
+
+    // NOVO 2.42#1: "Ida · " / "Volta · " no topo do cartão da chave.
+    function rotuloPerna(j) {
+      return j.perna === "ida" ? "<strong>Ida</strong> · " : j.perna === "volta" ? "<strong>Volta</strong> · " : "";
+    }
+
+    // NOVO 2.42#1: colunas da chave na ordem das fases; ida e volta do mesmo confronto ficam juntas.
+    function colunasChave(jogos, cartao) {
+      const fases = [...new Set(jogos.map(j => j.fase || "Mata-mata"))].sort((a, b) => ordemFase(a) - ordemFase(b));
+      if (!fases.length) return '<div class="muted" style="font-size:12px">Sem jogos</div>';
+      return fases.map(f => {
+        const lista = ordenarChave(jogos.filter(j => (j.fase || "Mata-mata") === f));
+        return `<div style="flex:0 0 auto">
+          <div class="rodTit" style="${f === "Final" ? "color:var(--verde)" : ""}">${textoSeguro(f)}</div>
+          ${lista.map(cartao).join("")}
+        </div>`;
+      }).join("");
+    }
+
+    function ordenarChave(lista) {
+      const porData = lista.slice().sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora));
+      const chaves = [];
+      porData.forEach(j => { const k = j.chave || j.id; if (!chaves.includes(k)) chaves.push(k); });
+      const r = [];
+      chaves.forEach(k => porData.filter(j => (j.chave || j.id) === k)
+        .sort((a, b) => (a.perna === "volta") - (b.perna === "volta")).forEach(j => r.push(j)));
+      return r;
     }
 
     // Painel do admin: seleciona os clubes de cada vaga e lança o placar ao lado.
     function desenharChaveAdmin() {
       const box = $("rodChave");
       if (!box) return;
-      const camp = (estado.dados.campeonatos || []).find(c => String(c.id) === String(RODADA.camp));
-      const ehInter = !!camp && camp.tipo === "intercontinental";
+      // ALTERADO 2.42#1: qualquer campeonato com mata-mata (no misto, pelo chip "Mata-mata")
+      const soChave = campSoChave(RODADA.camp);
+      const ehInter = soChave || (campMisto(RODADA.camp) && RODADA.rodada === "mata");
       box.classList.toggle("oculto", !ehInter);
-      ["rodChips", "rodLista", "btnRodNovo", "btnRodApagar"].forEach(id => $(id).classList.toggle("oculto", ehInter));
+      $("rodChips").classList.toggle("oculto", soChave);
+      ["rodLista", "btnRodNovo", "btnRodApagar"].forEach(id => $(id).classList.toggle("oculto", ehInter));
       if (!ehInter) return;
       $("formRodada").classList.add("oculto");
 
@@ -2255,7 +2302,7 @@
       };
 
       const cartao = j => `<div class="jogo compacto" data-jogo="${j.id}" style="min-width:260px;margin:0 0 10px">
-          <div class="muted" style="font-size:12px;margin-bottom:6px;white-space:nowrap">📅 ${textoSeguro(quando(j).dia)} · ⏰ <strong style="color:var(--texto);font-size:14px">${textoSeguro(quando(j).hora)}</strong></div>
+          <div class="muted" style="font-size:12px;margin-bottom:6px;white-space:nowrap">${rotuloPerna(j)}📅 ${textoSeguro(quando(j).dia)} · ⏰ <strong style="color:var(--texto);font-size:14px">${textoSeguro(quando(j).hora)}</strong></div>
           <div class="linha" style="padding:4px 0 8px">
             <input data-hora type="datetime-local" value="${textoSeguro(String(j.dataHora || "").slice(0, 16))}"
               style="flex:1;margin:0;padding:8px;min-width:0">
@@ -2264,17 +2311,13 @@
           <div class="botoes" style="margin-top:6px"><button type="button" class="pequeno" data-salvar-chave="${j.id}">Salvar</button></div>
         </div>`;
 
-      const fase = f => (estado.dados.jogos || []).filter(j =>
-        String(j.campeonatoId) === String(RODADA.camp) && j.fase === f)
-        .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora));
-      const coluna = (titulo, lista) => `<div style="flex:0 0 auto">
-          <div class="rodTit">${titulo}</div>${lista.map(cartao).join("")}</div>`;
+      const jogosChave = (estado.dados.jogos || []).filter(j =>
+        String(j.campeonatoId) === String(RODADA.camp) && ehJogoChave(j)); // ALTERADO 2.42#1
 
-      box.innerHTML = `<div class="muted" style="margin-bottom:6px">Escolha os clubes de cada vaga e lance o placar ao lado.</div>
+      box.innerHTML = `<div class="muted" style="margin-bottom:6px">Escolha os clubes de cada vaga e lance o placar ao lado.
+          Na ida e volta, os clubes da ida passam para a volta com o mando trocado. Em empate, escolha você quem avançou.</div>
         <div style="display:flex;gap:18px;overflow-x:auto;padding:8px 0 12px;align-items:flex-start">
-          ${coluna("Quartas", fase("Quartas"))}
-          ${coluna("Semifinal", fase("Semifinal"))}
-          ${coluna("Final", fase("Final"))}
+          ${colunasChave(jogosChave, cartao)}
         </div>`;
     }
 
@@ -2287,6 +2330,7 @@
       const hora = card.querySelector("input[data-hora]").value;
       const jogo = (estado.dados.jogos || []).find(j => String(j.id) === String(id)) || {};
       const horaAtual = String(jogo.dataHora || "").slice(0, 16);
+      let aviso = "Chave salva."; // NOVO 2.42#1
       try {
         await executar("definirTimesJogo", estado.token, id, m, v);
         if (hora && hora !== horaAtual) {
@@ -2301,9 +2345,10 @@
               await executar("confirmarAvanco", estado.token, id);
             }
           }
+          if (r && r.empate) aviso = "Chave salva. Deu empate no confronto: escolha o clube que avançou no jogo da próxima fase."; // NOVO 2.42#1
         }
         await atualizarDadosSemBloqueio();
-        mostrarMensagem("Chave salva.", "ok");
+        mostrarMensagem(aviso, "ok"); // ALTERADO 2.42#1
       } catch (erro) {}
     }
 
@@ -2423,10 +2468,14 @@
     }
 
     function desenharJogos() {
-      desenharChaveIntercontinental();
       const d = estado.dados;
       const filtro = $("filtroRodada").value;
-      const rodadas = [...new Set(jogosAtuais().map(j => j.rodada))]
+      // NOVO 2.42#1: no campeonato misto, as rodadas são só da parte de pontos; a chave fica no chip "Mata-mata"
+      const campJ = campSelecionado();
+      const misto = campMisto(campJ), soChave = campSoChave(campJ);
+      const baseJogos = misto ? jogosAtuais().filter(j => !ehJogoChave(j)) : jogosAtuais();
+      const aberto = j => j.status !== "ENCERRADO" && new Date() < new Date(j.limite);
+      const rodadas = [...new Set(baseJogos.map(j => j.rodada))]
         .sort((a, b) => a - b);
 
       const filtroAtual = filtro;
@@ -2434,21 +2483,36 @@
         '<option value="">Todas as rodadas</option>' +
         rodadas.map(r =>
           `<option value="${r}">Rodada ${r}</option>`
-        ).join("");
+        ).join("") + (misto ? '<option value="mata">Mata-mata</option>' : "");
       $("filtroRodada").value = filtroAtual;
 
       // abre já na primeira rodada que ainda tem jogo aberto
-      if (!estado.rodadaDefinida && rodadas.length) {
+      if (!estado.rodadaDefinida && (rodadas.length || misto)) {
         estado.rodadaDefinida = true;
-        const aberta = jogosAtuais()
-          .filter(j => j.status !== "ENCERRADO" && new Date() < new Date(j.limite))
+        const aberta = baseJogos.filter(aberto)
           .map(j => j.rodada).sort((a, b) => a - b)[0];
-        $("filtroRodada").value = String(aberta || rodadas[rodadas.length - 1]);
+        const chaveAberta = misto && jogosAtuais().some(j => ehJogoChave(j) && aberto(j));
+        $("filtroRodada").value = aberta != null ? String(aberta)
+          : (chaveAberta || (misto && !rodadas.length)) ? "mata"
+          : String(rodadas.length ? rodadas[rodadas.length - 1] : "");
       }
-      desenharChipsRodada(rodadas);
+      desenharChipsRodada(rodadas, misto);
+      desenharChaveIntercontinental();
 
       const meus = d.meusPalpites || [];
-      let jogos = jogosAtuais().slice().sort((a, b) =>
+      // NOVO 2.42#1: com a chave na tela, a lista mostra só os jogos já encerrados dela (com os palpites da galera)
+      const verChave = soChave || (misto && $("filtroRodada").value === "mata");
+      if (verChave) {
+        const enc = jogosAtuais().filter(j => ehJogoChave(j) && j.status === "ENCERRADO")
+          .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora));
+        $("listaJogos").innerHTML = enc.length
+          ? '<div class="muted" style="margin:10px 0 4px">Jogos encerrados do mata-mata</div>' + enc.map(cardJogoHtml).join("")
+          : "";
+        preencherGalera();
+        atualizarBarra();
+        return;
+      }
+      let jogos = baseJogos.slice().sort((a, b) =>
         new Date(a.dataHora) - new Date(b.dataHora));
 
       if ($("filtroRodada").value) jogos = jogos.filter(j => String(j.rodada) === $("filtroRodada").value);
@@ -2504,8 +2568,12 @@
     function sujosRodada() {
       const rod = $("filtroRodada") ? $("filtroRodada").value : "";
       const todos = sujos();
-      const camp = (estado.dados.campeonatos || []).find(c => String(c.id) === String(campSelecionado()));
-      if (!rod || (camp && camp.tipo === "intercontinental")) return todos;
+      // ALTERADO 2.42#1: campeonato só de chave salva tudo; no chip "Mata-mata" salva os jogos da chave
+      if (!rod || campSoChave(campSelecionado())) return todos;
+      if (rod === "mata") return todos.filter(x => {
+        const j = estado.dados.jogos.find(g => String(g.id) === String(x.jogoId));
+        return j && ehJogoChave(j);
+      });
       return todos.filter(x => {
         const j = estado.dados.jogos.find(g => String(g.id) === String(x.jogoId));
         return j && String(j.rodada) === String(rod);
@@ -2870,6 +2938,28 @@
       return lista;
     }
 
+    // NOVO 2.42#1: classificação só de uma parte do campeonato misto ("pontos" ou "mata").
+    function rankingParte(parte, campId) {
+      const d = estado.dados;
+      const lista = rankingDoCamp(campId).map(x => ({
+        usuarioId: x.usuarioId, nome: x.nome, pontos: 0, exatos: 0, palpitesFeitos: 0
+      }));
+      jogosDoCamp(campId).filter(j => j.status === "ENCERRADO" && ehJogoChave(j) === (parte === "mata"))
+        .forEach(j => {
+          (d.palpitesJogos || []).filter(p => String(p.jogoId) === String(j.id)).forEach(p => {
+            const u = lista.find(x => String(x.usuarioId) === String(p.usuarioId));
+            if (!u) return;
+            const pts = pontosCliente(p, j);
+            u.pontos += pts;
+            u.palpitesFeitos++;
+            if (pts === 5) u.exatos++;
+          });
+        });
+      lista.sort((a, b) => b.pontos - a.pontos || b.exatos - a.exatos || a.nome.localeCompare(b.nome));
+      lista.forEach((x, i) => x.posicao = i + 1);
+      return lista;
+    }
+
     // NOVO 2.41#1: ranking por rodada de campeonato arquivado (null se não for arquivado)
     function campArquivado(id) {
       const c = ((estado.dados && estado.dados.campeonatos) || []).find(x => String(x.id) === String(id));
@@ -2917,17 +3007,29 @@
         : [...new Set(jogosDoCamp(campId) // ALTERADO
         .filter(j => j.status === "ENCERRADO").map(j => j.rodada))]
         .sort((a, b) => a - b);
-      sel.innerHTML = '<option value="">Geral</option>' +
+      // NOVO 2.42#1: campeonato misto tem classificação por parte; a geral pode ficar escondida
+      const fmtR = formatoCamp(campId);
+      const partes = campMisto(campId) && !resumoR;
+      const semGeral = partes && fmtR.rankingGeral === false;
+      const rotPontos = fmtR.rotuloPontos || "Pontos corridos";
+      sel.innerHTML = (semGeral ? "" : '<option value="">Geral</option>') +
+        (partes ? `<option value="p:pontos">${textoSeguro(rotPontos)}</option><option value="p:mata">Mata-mata</option>` : "") +
         rodadasEnc.map(r => `<option value="${r}">Rodada ${r}</option>`).join("");
       sel.value = atual;
+      if (sel.value !== atual || (semGeral && !sel.value)) sel.value = semGeral ? "p:pontos" : "";
+      const parteSel = sel.value.indexOf("p:") === 0 ? sel.value.slice(2) : "";
 
-      const ranking = sel.value
+      const ranking = parteSel
+        ? rankingParte(parteSel, campId)            // NOVO 2.42#1
+        : sel.value
         ? rankingRodada(Number(sel.value), campId) // ALTERADO
         : rankingDoCamp(campId);                    // ALTERADO
 
       estado.rankingAtual = ranking;
       estado.rankingTitulo = nomeCamp(campId) + // ALTERADO
-        (sel.value ? " — Rodada " + sel.value : " — Classificação geral");
+        (parteSel ? " — " + (parteSel === "mata" ? "Mata-mata" : rotPontos)
+          : sel.value ? " — Rodada " + sel.value : " — Classificação geral");
+      if (parteSel && !hist) $("tituloRanking").textContent = "🏆 Classificação · " + (parteSel === "mata" ? "Mata-mata" : rotPontos); // NOVO
 
       if (!ranking.length) {
         $("listaRanking").innerHTML =
@@ -3478,6 +3580,7 @@
           : st === "pendente"
             ? "⏳ Aguardando o Início da temporada."
             : "✅ Ativo · temporada " + (c.temporada || "");
+      if (c) $("campEditStatus").textContent += " · Tipo: " + (NOMES_TIPO[formatoCamp(c.id).tipo] || "Pontos corridos"); // NOVO 2.42#1
       $("btnEncerrarCamp").classList.toggle("oculto", !c || st !== "ativo");
       $("btnArquivarCamp").classList.toggle("oculto", !c || st !== "encerrado" || !!c.arquivado); // NOVO 2.41#1
       $("btnExcluirCamp").classList.toggle("oculto", !!c && st === "encerrado");
@@ -3576,6 +3679,27 @@
     function jogosAtuais() {
       return estado.dados.jogos.filter(j => String(j.campeonatoId) === String(estado.camp));
     }
+
+    // NOVO 2.42#1: formato do campeonato (vem do servidor; sem ele, pontos corridos)
+    const ORDEM_FASES = ["Oitavas", "Quartas", "Semifinal", "Final", "Terceiro lugar"];
+    const NOMES_TIPO = {
+      pontos: "Pontos corridos", intercontinental: "Intercontinental", mata3: "Mata-mata nível 3",
+      mata4: "Mata-mata nível 4", grupos: "Grupos + mata-mata", idavolta: "Mata-mata ida e volta",
+      pontosfinal: "Pontos corridos + final"
+    };
+    function formatoCamp(id) {
+      const c = ((estado.dados && estado.dados.campeonatos) || []).find(x => String(x.id) === String(id));
+      if (c && c.formato) return c.formato;
+      if (c && c.tipo === "intercontinental") return { tipo: "intercontinental", pontos: false, mata: 3 };
+      return { tipo: "pontos", pontos: true, mata: 0 };
+    }
+    function campSoChave(id) { const f = formatoCamp(id); return f.mata > 0 && !f.pontos; }
+    function campMisto(id) { const f = formatoCamp(id); return f.mata > 0 && !!f.pontos; }
+    function ehJogoChave(j) {
+      const f = formatoCamp(j.campeonatoId);
+      return f.mata > 0 && (!f.pontos || j.parte === "mata");
+    }
+    function ordemFase(f) { const i = ORDEM_FASES.indexOf(f); return i < 0 ? 99 : i; }
 
     function rankingBase() {
       const d = estado.dados;
@@ -3858,17 +3982,24 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       preencherSelect("rodCamp", camps.map(c => ({ value: c.id, texto: c.nome })), "Campeonato");
       $("rodCamp").value = RODADA.camp;
 
-      const todos = d.jogos.filter(j => String(j.campeonatoId) === String(RODADA.camp));
+      // ALTERADO 2.42#1: no campeonato misto, as rodadas são da parte de pontos e a chave tem o chip "Mata-mata"
+      const doCamp = d.jogos.filter(j => String(j.campeonatoId) === String(RODADA.camp));
+      const misto = campMisto(RODADA.camp);
+      const daChave = misto ? doCamp.filter(ehJogoChave) : [];
+      const todos = misto ? doCamp.filter(j => !ehJogoChave(j)) : doCamp;
       const rods = [...new Set(todos.map(j => Number(j.rodada)))].sort((a, b) => a - b);
-      if (!rods.includes(Number(RODADA.rodada))) {
+      if (!(misto && RODADA.rodada === "mata") && !rods.includes(Number(RODADA.rodada))) {
         const pend = todos.filter(j => j.status !== "ENCERRADO").map(j => Number(j.rodada)).sort((a, b) => a - b)[0];
-        RODADA.rodada = pend != null ? pend : (rods.length ? rods[rods.length - 1] : "");
+        RODADA.rodada = pend != null ? pend
+          : (misto && (!rods.length || daChave.some(j => j.status !== "ENCERRADO"))) ? "mata"
+          : (rods.length ? rods[rods.length - 1] : "");
       }
 
-      $("rodChips").innerHTML = rods.length ? rods.map(r => {
+      $("rodChips").innerHTML = (rods.length ? rods.map(r => {
         const feita = todos.filter(j => Number(j.rodada) === r).every(j => j.status === "ENCERRADO");
         return `<button type="button" class="chip ${r === Number(RODADA.rodada) ? "ativa" : ""}" data-r="${r}">R${r}${feita ? " ✓" : ""}</button>`;
-      }).join("") : '<span class="muted">Nenhuma rodada neste campeonato.</span>';
+      }).join("") : (misto ? "" : '<span class="muted">Nenhuma rodada neste campeonato.</span>')) +
+        (misto ? `<button type="button" class="chip ${RODADA.rodada === "mata" ? "ativa" : ""}" data-r="mata">🏆 Mata-mata${daChave.length && daChave.every(j => j.status === "ENCERRADO") ? " ✓" : ""}</button>` : "");
 
       const doDia = todos.filter(j => Number(j.rodada) === Number(RODADA.rodada))
         .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora));
@@ -3920,7 +4051,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
     $("rodChips").addEventListener("click", e => {
       const b = e.target.closest(".chip");
       if (!b) return;
-      RODADA.rodada = Number(b.dataset.r); fecharEditorJogo();
+      RODADA.rodada = b.dataset.r === "mata" ? "mata" : Number(b.dataset.r); fecharEditorJogo(); // ALTERADO 2.42#1
       desenharRodadasAdm();
     });
     $("rodLista").addEventListener("click", e => {
@@ -4139,14 +4270,63 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       } catch (erro) {}
     });
 
+    // NOVO 2.42#1: campos do formulário conforme o tipo de campeonato
+    const INFO_TIPO = {
+      pontos: "Rodadas normais: você cadastra os jogos de cada rodada.",
+      mata3: "A chave já sai pronta: 4 jogos de quartas, 2 de semifinal e a final, com os clubes a definir.",
+      mata4: "A chave já sai pronta: 8 jogos de oitavas, 4 de quartas, 2 de semifinal e a final, com os clubes a definir.",
+      grupos: "A fase de grupos usa rodadas normais. A chave do mata-mata já sai pronta, nas rodadas seguintes.",
+      idavolta: "A chave já sai pronta com ida e volta. Quem avança sai da soma dos dois placares.",
+      pontosfinal: "Rodadas de pontos corridos e uma final, que já sai pronta na rodada seguinte.",
+      intercontinental: "Quartas (2 jogos), semifinal e final, com um clube já garantido na final."
+    };
+    function atualizarFormTipo(trocou) {
+      const t = $("campTipo").value;
+      const comPontos = t === "grupos" || t === "pontosfinal";
+      const escolhe = t === "grupos" || t === "idavolta";
+      if (trocou) {
+        $("campInicio").value = "4";
+        $("campIdaVolta").checked = t === "idavolta";
+        $("campFinalUnica").checked = true;
+        $("campTerceiro").checked = false;
+        $("campRankGeral").checked = true;
+        $("campRodPontos").value = t === "grupos" ? "6" : t === "pontosfinal" ? "38" : "";
+      }
+      const nivel = t === "mata3" ? 3 : t === "mata4" ? 4 : escolhe ? Number($("campInicio").value) : t === "pontosfinal" ? 1 : 0;
+      const temMata = nivel > 0;
+      const ida = t === "idavolta" || $("campIdaVolta").checked;
+      $("campTipoInfo").textContent = INFO_TIPO[t] || "";
+      $("txtCampRodPontos").textContent = t === "grupos" ? "Rodadas da fase de grupos" : "Rodadas da fase de pontos corridos";
+      $("lblCampRodPontos").classList.toggle("oculto", !comPontos);
+      $("lblCampInicio").classList.toggle("oculto", !escolhe);
+      $("lblCampIdaVolta").classList.toggle("oculto", !temMata || t === "idavolta");
+      $("lblCampFinalUnica").classList.toggle("oculto", !temMata || !ida);
+      $("lblCampTerceiro").classList.toggle("oculto", nivel < 2);
+      $("lblCampRankGeral").classList.toggle("oculto", !comPontos);
+      $("lblCampFinalista").classList.toggle("oculto", t !== "intercontinental");
+      $("lblCampData").classList.toggle("oculto", !temMata && t !== "intercontinental");
+      $("txtCampData").textContent = t === "intercontinental" ? "Data e hora padrão das partidas" : "Data e hora da 1ª rodada do mata-mata";
+    }
+    $("campTipo").addEventListener("change", () => atualizarFormTipo(true));
+    ["campInicio", "campIdaVolta"].forEach(id => $(id).addEventListener("change", () => atualizarFormTipo(false)));
+    atualizarFormTipo(true);
+
     $("formCamp").addEventListener("submit", async e => {
       e.preventDefault();
       try {
-        await executar("criarCampeonato", estado.token, $("campNome").value,
-          $("campTipo").value, $("campFinalista").value, $("campData").value);
+        // ALTERADO 2.42#1: tipo escolhido e opções do formato
+        const opcoes = {
+          inicio: $("campInicio").value, idaVolta: $("campIdaVolta").checked,
+          finalUnica: $("campFinalUnica").checked, terceiro: $("campTerceiro").checked,
+          rodadasPontos: $("campRodPontos").value, rankingGeral: $("campRankGeral").checked
+        };
+        const r = await executar("criarCampeonato", estado.token, $("campNome").value,
+          $("campTipo").value, $("campFinalista").value, $("campData").value, opcoes);
         $("formCamp").reset();
+        atualizarFormTipo(true);
         await atualizarDadosSemBloqueio();
-        mostrarMensagem("Campeonato criado com as 4 partidas do chaveamento." +
+        mostrarMensagem("Campeonato criado" +
+          (r && r.jogos ? " com " + r.jogos + " partida(s) do mata-mata, com os clubes a definir" : "") + "." +
           (temporadaEncerrada() ? " Ele fica aguardando o Início da temporada." : ""), "ok"); // ALTERADO
       } catch (erro) {}
     });
@@ -4668,13 +4848,14 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       }
     }
 
-    function desenharChipsRodada(rodadas) {
+    function desenharChipsRodada(rodadas, misto) { // ALTERADO 2.42#1: chip "Mata-mata" no campeonato misto
       const atual = $("filtroRodada").value;
       const box = $("chipsRodada");
       box.innerHTML = `<button class="chip ${atual === "" ? "ativa" : ""}" data-r="">Todas</button>` +
         rodadas.map(r =>
           `<button class="chip ${String(r) === atual ? "ativa" : ""}" data-r="${r}">Rodada ${r}</button>`
-        ).join("");
+        ).join("") +
+        (misto ? `<button class="chip ${atual === "mata" ? "ativa" : ""}" data-r="mata">🏆 Mata-mata</button>` : "");
       const ativo = box.querySelector(".ativa");
       if (ativo) box.scrollLeft = ativo.offsetLeft - box.clientWidth / 2 + ativo.clientWidth / 2;
     }
@@ -4811,6 +4992,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.41#1 · 19/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.42#1 · 19/12/26</footer>
 </body>
 </html>
