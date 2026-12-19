@@ -621,6 +621,9 @@
       <div class="card">
         <h2>Entrar no bolão</h2>
         <p class="muted">Entre com seu nome e PIN cadastrado.</p>
+        <div id="loginBolao" class="muted" style="margin:-4px 0 12px">
+          Bolão: <b id="loginBolaoNome">...</b> · <a href="#" id="btnTrocarBolao">trocar de bolão</a>
+        </div>
 
         <form id="formLogin">
           <label>Seu nome
@@ -1021,6 +1024,7 @@
           <div class="admGrupo">Ajustes do bolão</div>
           <div class="admLista">
             <button type="button" class="admItem" data-ir="regras"><span>⏱️</span><span class="admTxt"><b>Regras de palpite</b><small>prazo para fechar palpites</small></span></button>
+            <button type="button" class="admItem oculto" id="itemBoloes" data-ir="boloes"><span>🗂️</span><span class="admTxt"><b>Bolões</b><small>criar e gerenciar cada convite</small></span></button>
             <button type="button" class="admItem" data-ir="backup"><span>💾</span><span class="admTxt"><b>Backup</b><small>agora ou toda semana</small></span></button>
           </div>
         </div>
@@ -1483,6 +1487,65 @@
           </form>
         </div>
 
+        <div class="card oculto" data-adm="boloes" data-sub="lista">
+          <h3>Seus bolões</h3>
+          <p class="muted">Cada código de convite é um bolão separado: membros, campeonatos e rankings não se misturam.</p>
+          <div id="listaBoloes"><div class="vazio">Carregando...</div></div>
+          <form id="formEditarBolao" class="oculto" style="margin-top:14px">
+            <h3 style="margin:0 0 6px">Editar <span id="ebTitulo"></span></h3>
+            <label>Nome do bolão
+              <input id="ebNome" required minlength="2" maxlength="40">
+            </label>
+            <label>Código de convite
+              <input id="ebCodigo" required minlength="4" maxlength="30" autocomplete="off">
+            </label>
+            <div class="botoes">
+              <button type="submit" class="pequeno">Salvar</button>
+              <button type="button" class="pequeno secundario" id="ebCancelar">Cancelar</button>
+            </div>
+          </form>
+          <form id="formAdminBolao" class="oculto" style="margin-top:14px">
+            <h3 style="margin:0 0 6px">Admin de <span id="abTitulo"></span></h3>
+            <p class="muted">Se o nome já existir nesse bolão, o PIN dele é trocado. Se não existir, a conta de admin é criada.</p>
+            <label>Nome do admin
+              <input id="abNome" required minlength="2" maxlength="60">
+            </label>
+            <label>PIN (6 a 8 números)
+              <input id="abPin" type="password" inputmode="numeric" required minlength="6" maxlength="8" autocomplete="new-password">
+            </label>
+            <div class="botoes">
+              <button type="submit" class="pequeno">Salvar admin</button>
+              <button type="button" class="pequeno secundario" id="abCancelar">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card oculto" data-adm="boloes" data-sub="novo">
+          <h3>Novo bolão</h3>
+          <p class="muted">Cria uma planilha nova, já com os times deste bolão. Campeonatos e membros começam vazios.</p>
+          <form id="formNovoBolao">
+            <label>Nome do bolão
+              <input id="nbNome" required minlength="2" maxlength="40" placeholder="Ex.: Bolão 27">
+            </label>
+            <label>Código de convite
+              <input id="nbCodigo" required minlength="4" maxlength="30" autocomplete="off" placeholder="Ex.: BOLAO27">
+            </label>
+            <label>Limite de participantes
+              <input id="nbLimite" type="number" min="1" max="500" value="15" required>
+            </label>
+            <label>Valor da entrada (R$)
+              <input id="nbValor" type="number" min="0" step="0.01" value="0">
+            </label>
+            <label>Nome do admin desse bolão
+              <input id="nbAdmin" required minlength="2" maxlength="60">
+            </label>
+            <label>PIN do admin (6 a 8 números)
+              <input id="nbPin" type="password" inputmode="numeric" required minlength="6" maxlength="8" autocomplete="new-password">
+            </label>
+            <button type="submit" class="pequeno">Criar bolão</button>
+          </form>
+        </div>
+
         <div class="card oculto" data-adm="backup">
           <h3>Backup da planilha</h3>
           <div class="muted" id="cfgBackupStatus" style="margin-bottom:8px">Verificando...</div>
@@ -1595,6 +1658,14 @@
       catch (e) { return ""; }
     })();
 
+    // NOVO 2.44#1: cada código de convite é um bolão. O aparelho lembra o último (pelo id, que nunca muda).
+    const memBolao = {
+      ler() { try { return JSON.parse(localStorage.getItem("bolaoAtual") || "null") || {}; } catch (e) { return {}; } },
+      salvar(b) { try { localStorage.setItem("bolaoAtual", JSON.stringify({ id: b.id, nome: b.nome })); } catch (e) {} }
+    };
+    let BOLAO_ATUAL = memBolao.ler();
+    let BOLAO_REF = BOLAO_ATUAL.id || "";
+
     const $ = id => document.getElementById(id);
 
     let toastTimer;
@@ -1668,7 +1739,7 @@
         method: "POST",
         // text/plain evita a verificação prévia (preflight) do navegador
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ funcao: funcao, args: args })
+        body: JSON.stringify({ funcao: funcao, args: args, bolao: BOLAO_REF }) // ALTERADO 2.44#1
       })
         .catch(() => {
           throw new Error("Não foi possível conectar ao servidor. Verifique sua internet.");
@@ -1699,6 +1770,7 @@
       $("telaLogin").classList.toggle("oculto", !entrar);
       $("telaApp").classList.toggle("oculto", entrar);
       if (entrar) {
+        mostrarBolaoLogin(); // NOVO 2.44#1
         estado.rascunho = {};
         estado.res = { camp: "", rodada: "", jogoId: "", chave: "" };
         estado.histInit = null;
@@ -1723,6 +1795,7 @@
 
     async function entrar(nome, pin) {
       const resposta = await executar("login", nome, pin);
+      lembrarBolao(resposta.bolao); // NOVO 2.44#1
       estado.token = resposta.token;
       estado.usuario = resposta.usuario;
       guardar.salvar(estado.token);
@@ -3326,6 +3399,7 @@
 
       try {
         const resposta = await executar("cadastrarConta", nome, pin, convite, $("cadNomeReal").value.trim());
+        lembrarBolao(resposta.bolao); // NOVO 2.44#1
         estado.token = resposta.token;
         estado.usuario = resposta.usuario;
         guardar.salvar(estado.token);
@@ -5010,7 +5084,8 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       titulos: { t: "🏅 Títulos e Hall da Fama", abas: [["titulos", "Títulos"], ["conceder", "Conceder"], ["hall", "Hall da Fama"]] },
       perfis: { t: "🎨 Avatares e músicas" },
       regras: { t: "⏱️ Regras de palpite" },
-      backup: { t: "💾 Backup" }
+      backup: { t: "💾 Backup" },
+      boloes: { t: "🗂️ Bolões", abas: [["lista", "Bolões"], ["novo", "Novo bolão"]] } // NOVO 2.44#1
     };
 
     function abrirAdm(g, sub) {
@@ -5030,6 +5105,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       $("admAbas").classList.toggle("oculto", !abas.length);
       $("admAbas").dataset.tela = tela;
       if (tela === "backup") atualizarStatusBackup();
+      if (tela === "boloes" && sub === "lista") carregarBoloes(); // NOVO 2.44#1
       if (tela === "membros" && sub === "acessos") atualizarAcessos();
       window.scrollTo({ top: 0 });
     }
@@ -5053,7 +5129,12 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       marcar("badgePend", nPend, String(nPend));
       marcar("badgePag", nPag, nPag + (nPag === 1 ? " pendente" : " pendentes"));
       const cod = (d.config && d.config.convite) || "";
-      $("admBolao").textContent = cod ? "Bolão: " + cod : "Bolão";
+      const nomeB = (d.config && d.config.bolao && d.config.bolao.nome) || cod; // ALTERADO 2.44#1
+      $("admBolao").textContent = nomeB ? "Bolão: " + nomeB : "Bolão";
+      const dono = !!(d.config && d.config.ehDono); // NOVO 2.44#1
+      $("itemBoloes").classList.toggle("oculto", !dono);
+      $("btnBackupSemanal").classList.toggle("oculto", !dono);
+      if (d.config && d.config.bolao) lembrarBolao(d.config.bolao);
     }
 
     document.querySelectorAll("#admInicio [data-ir]").forEach(b =>
@@ -5065,7 +5146,166 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
     $("btnAdmVoltar").addEventListener("click", () => abrirAdm(""));
     abrirAdm("");
 
+    /* ===== Bolões separados por convite (NOVO 2.44#1) ===== */
+    function bolaoDoToken(t) {
+      t = String(t || "");
+      return t.indexOf("~") > 0 ? t.split("~")[0] : "B1";
+    }
+
+    function lembrarBolao(b) {
+      if (!b || !b.id) return;
+      BOLAO_ATUAL = { id: b.id, nome: b.nome || "" };
+      BOLAO_REF = b.id;
+      memBolao.salvar(BOLAO_ATUAL);
+      if ($("loginBolaoNome")) $("loginBolaoNome").textContent = BOLAO_ATUAL.nome || "...";
+    }
+
+    // Descobre o bolão de um código. Se for outro bolão, sai da conta deste aparelho.
+    async function reconhecerBolao(codigo) {
+      const anterior = BOLAO_REF;
+      BOLAO_REF = codigo;
+      try {
+        const b = await chamarServidorBruto("infoBolao");
+        if (estado.token && bolaoDoToken(estado.token) !== b.id) {
+          guardar.apagar();
+          estado.token = "";
+          limparCacheBase();
+        }
+        lembrarBolao(b);
+        return b;
+      } catch (e) {
+        BOLAO_REF = anterior;
+        throw e;
+      }
+    }
+
+    async function mostrarBolaoLogin() {
+      $("loginBolaoNome").textContent = BOLAO_ATUAL.nome || "...";
+      if (BOLAO_ATUAL.nome) return;
+      try { lembrarBolao(await chamarServidorBruto("infoBolao")); } catch (e) {}
+    }
+
+    $("btnTrocarBolao").addEventListener("click", async e => {
+      e.preventDefault();
+      const cod = (prompt("Código do bolão (o mesmo do link de convite):") || "").trim();
+      if (!cod) return;
+      try {
+        const b = await reconhecerBolao(cod);
+        mostrarMensagem("Agora você está entrando no bolão " + b.nome + ".", "ok");
+      } catch (erro) {
+        mostrarMensagem(erro.message || String(erro), "erro");
+      }
+    });
+
+    let boloesLista = [];
+    async function carregarBoloes() {
+      try {
+        semOverlay = true;
+        boloesLista = await chamarServidor("listarBoloes", estado.token);
+      } catch (erro) {
+        $("listaBoloes").innerHTML = '<div class="vazio">' + textoSeguro(erro.message || String(erro)) + '</div>';
+        return;
+      } finally {
+        semOverlay = false;
+      }
+      $("listaBoloes").innerHTML = boloesLista.map(b => `
+        <div class="linha" style="flex-wrap:wrap;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--borda)">
+          <div style="flex:1;min-width:180px">
+            <div><b>${textoSeguro(b.nome)}</b>${b.principal ? ' <span class="tag">principal</span>' : ""}${b.ativo ? "" : ' <span class="tag">pausado</span>'}</div>
+            <div class="muted">Convite: ${textoSeguro(b.codigo)}</div>
+          </div>
+          <div class="botoes" style="margin:0">
+            <button type="button" class="pequeno" data-bolao-acao="copiar" data-id="${textoSeguro(b.id)}">Copiar convite</button>
+            <button type="button" class="pequeno secundario" data-bolao-acao="editar" data-id="${textoSeguro(b.id)}">Editar</button>
+            <button type="button" class="pequeno secundario" data-bolao-acao="admin" data-id="${textoSeguro(b.id)}">Admin e PIN</button>
+            ${b.principal ? "" : `<button type="button" class="pequeno secundario" data-bolao-acao="pausar" data-id="${textoSeguro(b.id)}">${b.ativo ? "Pausar" : "Reativar"}</button>`}
+            <a class="pequeno" href="${textoSeguro(b.planilhaUrl)}" target="_blank" rel="noopener" style="align-self:center">Planilha</a>
+          </div>
+        </div>`).join("") || '<div class="vazio">Nenhum bolão.</div>';
+    }
+
+    let bolaoEditando = "";
+    $("listaBoloes").addEventListener("click", async e => {
+      const bt = e.target.closest("[data-bolao-acao]");
+      if (!bt) return;
+      const b = boloesLista.find(x => x.id === bt.dataset.id);
+      if (!b) return;
+      const acao = bt.dataset.bolaoAcao;
+      if (acao === "copiar") {
+        const t = urlConvite(b.codigo);
+        try { await navigator.clipboard.writeText(t); mostrarMensagem("Link de convite de " + b.nome + " copiado.", "ok"); }
+        catch (erro) { prompt("Copie o link abaixo:", t); }
+      } else if (acao === "editar") {
+        bolaoEditando = b.id;
+        $("formAdminBolao").classList.add("oculto");
+        $("ebTitulo").textContent = b.nome;
+        $("ebNome").value = b.nome;
+        $("ebCodigo").value = b.codigo;
+        $("formEditarBolao").classList.remove("oculto");
+        $("ebNome").focus();
+      } else if (acao === "admin") {
+        bolaoEditando = b.id;
+        $("formEditarBolao").classList.add("oculto");
+        $("abTitulo").textContent = b.nome;
+        $("formAdminBolao").reset();
+        $("formAdminBolao").classList.remove("oculto");
+        $("abNome").focus();
+      } else if (acao === "pausar") {
+        if (b.ativo && !confirm("Pausar " + b.nome + "? Ninguém desse bolão consegue entrar até você reativar.")) return;
+        try {
+          await executar("editarBolao", estado.token, b.id, { ativo: !b.ativo });
+          mostrarMensagem(b.ativo ? "Bolão pausado." : "Bolão reativado.", "ok");
+          carregarBoloes();
+        } catch (erro) {}
+      }
+    });
+
+    $("ebCancelar").addEventListener("click", () => $("formEditarBolao").classList.add("oculto"));
+    $("abCancelar").addEventListener("click", () => $("formAdminBolao").classList.add("oculto"));
+
+    $("formEditarBolao").addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        await executar("editarBolao", estado.token, bolaoEditando,
+          { nome: $("ebNome").value.trim(), codigo: $("ebCodigo").value.trim() });
+        $("formEditarBolao").classList.add("oculto");
+        mostrarMensagem("Bolão salvo.", "ok");
+        await carregarBoloes();
+        carregar();
+      } catch (erro) {}
+    });
+
+    $("formAdminBolao").addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        await executar("definirAdminBolao", estado.token, bolaoEditando, $("abNome").value.trim(), $("abPin").value);
+        $("formAdminBolao").reset();
+        $("formAdminBolao").classList.add("oculto");
+        mostrarMensagem("Admin salvo.", "ok");
+      } catch (erro) {}
+    });
+
+    $("formNovoBolao").addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        const r = await executar("criarBolao", estado.token, {
+          nome: $("nbNome").value.trim(),
+          codigo: $("nbCodigo").value.trim(),
+          limite: Number($("nbLimite").value),
+          valorEntrada: Number($("nbValor").value || 0),
+          adminNome: $("nbAdmin").value.trim(),
+          adminPin: $("nbPin").value
+        });
+        $("formNovoBolao").reset();
+        mostrarMensagem("Bolão " + r.bolao.nome + " criado. Copie o convite na lista.", "ok");
+        abrirAdm("boloes", "lista");
+      } catch (erro) {}
+    });
+
     (async function iniciar() {
+      if (CONVITE_URL) { // ALTERADO 2.44#1: link de convite escolhe o bolão
+        try { await reconhecerBolao(CONVITE_URL); } catch (e) { /* convite errado ou sem internet: segue */ }
+      }
       if (estado.token) {
         await carregar();
       } else {
@@ -5081,6 +5321,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.43#1 · 19/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.44#1 · 19/12/26</footer>
 </body>
 </html>
