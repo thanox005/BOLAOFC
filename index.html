@@ -1141,6 +1141,8 @@
             <!-- NOVO: encerrar o campeonato escolhido -->
             <div id="campEditStatus" class="muted" style="font-size:13px;margin-top:8px"></div>
             <div class="botoes"><button type="button" id="btnEncerrarCamp" class="perigo pequeno oculto">🏁 Encerrar temporada deste campeonato</button></div>
+            <!-- NOVO 2.41#1: arquivar campeonato encerrado -->
+            <div class="botoes"><button type="button" id="btnArquivarCamp" class="pequeno oculto">📦 Arquivar campeonato</button></div>
           </form>
           <!-- NOVO: início da temporada -->
           <div style="margin:14px 0 18px;padding:12px;border:1px solid var(--borda);border-radius:14px">
@@ -2408,8 +2410,9 @@
       const r = await chamarServidorBruto("carregarDados", estado.token, "galera");
       if (!estado.dados) return;
       estado.dados.palpitesJogos = r.palpitesJogos || [];
+      estado.dados.resumosRodada = r.resumosRodada || {}; // NOVO 2.41#1
       preencherGalera();
-      if ($("filtroRankingRodada") && $("filtroRankingRodada").value) desenharRanking();
+      if (($("filtroRankingRodada") && $("filtroRankingRodada").value) || estado.campHist) desenharRanking(); // ALTERADO
     }
 
     function carregarSegundoPlano() {
@@ -2836,6 +2839,12 @@
     function rankingRodada(r, campId) { // ALTERADO: aceita o campeonato (padrão: o selecionado)
       const d = estado.dados;
       if (campId === undefined) campId = estado.camp;
+      // NOVO 2.41#1: campeonato arquivado usa o resumo pronto do servidor
+      const resumo = resumoRodadas(campId);
+      if (resumo) {
+        const rr = resumo[String(r)];
+        return rr && Array.isArray(rr.lista) ? rr.lista.map(x => Object.assign({}, x)) : [];
+      }
       const lista = rankingDoCamp(campId).map(x => ({
         usuarioId: x.usuarioId, nome: x.nome,
         pontos: 0, exatos: 0, palpitesFeitos: 0
@@ -2859,6 +2868,16 @@
         a.nome.localeCompare(b.nome));
       lista.forEach((x, i) => x.posicao = i + 1);
       return lista;
+    }
+
+    // NOVO 2.41#1: ranking por rodada de campeonato arquivado (null se não for arquivado)
+    function campArquivado(id) {
+      const c = ((estado.dados && estado.dados.campeonatos) || []).find(x => String(x.id) === String(id));
+      return !!(c && c.arquivado);
+    }
+    function resumoRodadas(id) {
+      if (!campArquivado(id)) return null;
+      return ((estado.dados && estado.dados.resumosRodada) || {})[id] || {};
     }
 
     function desenharRanking() {
@@ -2892,7 +2911,10 @@
 
       const sel = $("filtroRankingRodada");
       const atual = sel.value;
-      const rodadasEnc = [...new Set(jogosDoCamp(campId) // ALTERADO
+      const resumoR = resumoRodadas(campId); // NOVO 2.41#1
+      const rodadasEnc = resumoR
+        ? Object.keys(resumoR).map(Number).sort((a, b) => a - b)
+        : [...new Set(jogosDoCamp(campId) // ALTERADO
         .filter(j => j.status === "ENCERRADO").map(j => j.rodada))]
         .sort((a, b) => a - b);
       sel.innerHTML = '<option value="">Geral</option>' +
@@ -3451,11 +3473,13 @@
       $("campEditStatus").textContent = !c ? "" :
         st === "encerrado"
           ? "🔒 Encerrado" + (c.encerradoEm ? " em " + String(c.encerradoEm).slice(0, 10) : "") +
-            " · temporada " + (c.temporada || "") + ". Tudo travado, só leitura."
+            " · temporada " + (c.temporada || "") + ". Tudo travado, só leitura." +
+            (c.arquivado ? " 📦 Arquivado: jogos e palpites estão nas abas de arquivo da planilha." : "") // NOVO 2.41#1
           : st === "pendente"
             ? "⏳ Aguardando o Início da temporada."
             : "✅ Ativo · temporada " + (c.temporada || "");
       $("btnEncerrarCamp").classList.toggle("oculto", !c || st !== "ativo");
+      $("btnArquivarCamp").classList.toggle("oculto", !c || st !== "encerrado" || !!c.arquivado); // NOVO 2.41#1
       $("btnExcluirCamp").classList.toggle("oculto", !!c && st === "encerrado");
       desenharTemporadaAdm();
     }
@@ -3497,6 +3521,30 @@
         mostrarMensagem(r.temporadaEncerrada
           ? "Temporada " + r.temporada + " encerrada. Os membros já veem a mensagem de fim de temporada."
           : c.nome + " encerrado. O ranking final está em Temporadas / Campeonatos.", "ok");
+      } catch (erro) {}
+    });
+
+    // NOVO 2.41#1: arquivar campeonato encerrado
+    $("btnArquivarCamp").addEventListener("click", async () => {
+      const id = $("campEditSel").value;
+      const c = (estado.dados.campeonatos || []).find(x => String(x.id) === String(id));
+      if (!c || statusCamp(c) !== "encerrado" || c.arquivado) return mostrarMensagem("Escolha um campeonato encerrado.", "erro");
+      const digitado = prompt(
+        "ARQUIVAR " + c.nome + "?\n\n" +
+        "Antes, o servidor faz um backup da planilha no Drive.\n" +
+        "Os jogos e palpites deste campeonato vão para as abas JogosArquivo e PalpitesArquivo. " +
+        "O ranking geral, o ranking por rodada e o histórico do perfil continuam no app. " +
+        "Os placares e palpites jogo a jogo deixam de aparecer no app (ficam na planilha).\n\n" +
+        "Para confirmar, digite o nome exatamente:");
+      if (digitado === null) return;
+      if (norm(digitado) !== norm(c.nome)) {
+        return mostrarMensagem("O nome digitado não confere. Nada foi arquivado.", "erro");
+      }
+      try {
+        const r = await executar("arquivarCampeonato", estado.token, id);
+        await atualizarDadosSemBloqueio();
+        mostrarMensagem(c.nome + " arquivado: " + r.jogos + " jogo(s) e " + r.palpites +
+          " palpite(s) foram para o arquivo. Backup: " + r.backup + ".", "ok");
       } catch (erro) {}
     });
 
@@ -4763,6 +4811,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.40#2 · 18/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.41#1 · 19/12/26</footer>
 </body>
 </html>
