@@ -598,6 +598,47 @@
       50% { text-shadow: 0 0 10px rgba(34,197,94,.9); }
     }
     .perfilCurtir.destaque { animation: pulsaAv 1.6s ease-in-out infinite; border-radius: 999px; }
+    /* NOVO 2.45#1: skills e carteira */
+    .skBar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+    .sk { position: relative; width: 50px; height: 50px; border-radius: 10px; border: 2px solid #3a4a68; padding: 0; cursor: pointer;
+      background: radial-gradient(circle at 50% 35%, var(--c) 0, #101a2e 75%); transition: transform .12s; flex: none; }
+    .sk svg { width: 32px; height: 32px; display: block; margin: auto; }
+    .sk .cs { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; background: var(--fundo);
+      border: 1.5px solid #f5c451; color: #f5c451; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .sk.sel { border-color: var(--azul); box-shadow: 0 0 0 3px #4c8dff55, 0 0 14px #4c8dffaa; transform: translateY(-2px); }
+    .sk.at { border-color: var(--verde); box-shadow: 0 0 0 3px #39d98a55, 0 0 16px #39d98acc; }
+    .sk.off { filter: grayscale(1) brightness(.55); }
+    .sk .lk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+    .sk:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+    .skExp { margin-top: 10px; background: var(--campo); border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; font-size: 14px; text-align: left; }
+    .skExp .t { font-weight: 800; }
+    .skExp .ex { color: var(--suave); }
+    .skExp .okk { color: var(--azul); font-weight: 700; }
+    .skExp .er { color: var(--vermelho); font-weight: 700; }
+    .skExtra { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .skExtra select { margin: 0; padding: 8px; min-height: 40px; width: auto; }
+    .skExtra input { width: 52px; margin: 0; padding: 8px 4px; text-align: center; font-weight: 900; }
+    .wal { border-radius: 16px; background: linear-gradient(145deg, #4a3320, #6b4a2b); box-shadow: inset 0 0 0 5px #4a3320, inset 0 0 0 7px #c8a46a66; overflow: hidden; margin-bottom: 10px; cursor: pointer; }
+    .wal .flap { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: linear-gradient(145deg, #2e2114, #4a3320);
+      border-bottom: 2px dashed #c8a46a88; font-weight: 800; color: #f1d9a6; border-radius: 16px 16px 22px 22px; }
+    .wal .snap { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe9a8, #b8862f); box-shadow: 0 0 0 2px #2e2114; }
+    .wal .wb { display: flex; gap: 14px; align-items: center; padding: 14px 18px 16px; }
+    .wal .coin { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1b8, #f5c451 45%, #a9761c); border: 3px solid #ffe08a;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; color: #6b4a0e; flex: none; box-shadow: 0 3px 0 #7a5410; }
+    .wal b.saldo { font-size: 30px; font-weight: 900; color: #ffe08a; }
+    .wal .un { color: #f1d9a6; font-size: 13px; }
+    .wal .meter { height: 8px; border-radius: 99px; background: #00000066; margin: 6px 0 4px; overflow: hidden; }
+    .wal .meter i { display: block; height: 100%; background: linear-gradient(90deg, #f5c451, #ffe08a); transition: width .3s; }
+    .wal small { color: #e6cfa0; font-size: 12px; }
+    .wal.pop .coin { animation: skPop .35s; }
+    @keyframes skPop { 50% { transform: scale(1.18) rotate(-12deg); } }
+    .skChips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+    .skChips span.ch { background: var(--painel2); border: 1px solid var(--borda); border-radius: 999px; padding: 6px 10px; font-size: 13px; color: var(--suave); }
+    .skChips b { color: var(--texto); font-weight: 800; }
+    .skExt { margin: 0 0 12px; font-size: 13px; }
+    .skExt .linha { padding: 6px 0; }
+    .skTag { display: inline-block; border: 1px solid var(--borda); border-radius: 999px; padding: 1px 8px; font-size: 12px; margin-left: 6px; color: var(--suave); }
+    @media (prefers-reduced-motion: reduce) { .sk { transition: none; } .wal.pop .coin { animation: none; } .wal .meter i { transition: none; } }
   </style>
 </head>
 
@@ -828,6 +869,7 @@
           <div id="avisoPendentes" class="card oculto" style="border:2px solid var(--vermelho)"></div>
           <div id="avisoLembrete" class="card oculto"></div>
           <div id="chaveIntercontinental" class="oculto"></div>
+          <div id="skCarteira"></div><!-- NOVO 2.45#1 -->
           <div id="listaJogos"></div>
         </div>
       </section>
@@ -1018,7 +1060,7 @@
             <button type="button" class="admItem" data-ir="avisos"><span>📢</span><span class="admTxt"><b>Avisos</b><small>mural para todos</small></span></button>
             <button type="button" class="admItem" data-ir="titulos"><span>🏅</span><span class="admTxt"><b>Títulos e Hall da Fama</b><small>criar, conceder, mostrar no ranking</small></span></button>
             <button type="button" class="admItem" data-ir="perfis"><span>🎨</span><span class="admTxt"><b>Avatares e músicas</b><small>catálogo do perfil dos membros</small></span></button>
-            <button type="button" class="admItem" disabled><span>✨</span><span class="admTxt"><b>Skills e créditos</b><small>lugar reservado</small></span><span class="admBadge">em breve</span></button>
+            <button type="button" class="admItem" data-ir="skills"><span>✨</span><span class="admTxt"><b>Skills e créditos</b><small>ligar por campeonato, custos e saldo</small></span></button>
           </div>
 
           <div class="admGrupo">Ajustes do bolão</div>
@@ -1484,6 +1526,23 @@
               <input id="cfgPrazo" type="number" min="0" max="180" required>
             </label>
             <button type="submit" class="pequeno">Salvar prazo</button>
+          </form>
+        </div>
+
+        <!-- NOVO 2.45#1 -->
+        <div class="card oculto" data-adm="skills">
+          <h3>Skills e créditos</h3>
+          <p class="muted">Vale só para este bolão. A carteira começa com o saldo inicial em cada temporada e zera quando ela termina. Os membros ganham créditos ao fechar cada rodada.</p>
+          <form id="formSkills">
+            <div class="muted" style="margin:10px 0 2px">Campeonatos com skills</div>
+            <div id="skCampsAdm"></div>
+            <div class="muted" style="margin:14px 0 2px">Custo de cada skill, em créditos</div>
+            <div id="skCustosAdm"></div>
+            <div class="grade" style="margin-top:12px">
+              <label>Saldo inicial <input id="skIni" type="number" min="0" max="15" required></label>
+              <label>Saldo máximo <input id="skMax" type="number" min="1" max="99" required></label>
+            </div>
+            <button type="submit" class="pequeno">Salvar skills e créditos</button>
           </form>
         </div>
 
@@ -2307,7 +2366,7 @@
       return `<details style="margin-top:10px">
         <summary class="muted" style="cursor:pointer">
           Ver palpites da galera (${lista.length})</summary>` +
-        lista.map(p => `<div class="linha"><span>${textoSeguro(p.nome)}</span>
+        lista.map(p => `<div class="linha"><span>${textoSeguro(p.nome)}${skTagsGalera(p.jogoId, p.usuarioId)}</span>
           <strong>${p.golsMandante} × ${p.golsVisitante}</strong></div>`).join("") +
         `</details>`;
     }
@@ -2502,8 +2561,8 @@
           let meu = "";
           if (!admin) {
             if (p) {
-              const pts = pontosFront(p, j);
-              meu = `você: ${p.golsMandante}×${p.golsVisitante} · ${pts} pt${pts === 1 ? "" : "s"}`;
+              const pts = skPontos(p, j); // ALTERADO 2.45#1
+              meu = `você: ${p.golsMandante}×${p.golsVisitante} · ${pts} pt${pts === 1 ? "" : "s"}${skTagEncerrado(j)}`;
             } else {
               meu = "sem palpite";
             }
@@ -2561,6 +2620,7 @@
                 "Palpites até " + textoSeguro(j.limiteExibicao)}</span>
               ${p && !rasc ? '<span class="muted">✓ salvo</span>' : ""}
             </div>
+            ${skBarHtml(j)}
             <div class="galera" data-j="${textoSeguro(j.id)}"></div>
           </article>`;
     }
@@ -2589,6 +2649,7 @@
       if (!estado.dados) return;
       estado.dados.palpitesJogos = r.palpitesJogos || [];
       estado.dados.resumosRodada = r.resumosRodada || {}; // NOVO 2.41#1
+      if (r.skills && estado.dados.skills) estado.dados.skills.reveladas = r.skills.reveladas || []; // NOVO 2.45#1
       preencherGalera();
       if (($("filtroRankingRodada") && $("filtroRankingRodada").value) || estado.campHist) desenharRanking(); // ALTERADO
     }
@@ -2631,6 +2692,7 @@
       }
       desenharChipsRodada(rodadas, misto);
       desenharChaveIntercontinental();
+      desenharCarteira(); // NOVO 2.45#1
 
       const meus = d.meusPalpites || [];
       // NOVO 2.42#1: com a chave na tela, a lista mostra só os jogos já encerrados dela (com os palpites da galera)
@@ -5069,6 +5131,359 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
 
     document.querySelectorAll(".dtp").forEach(montarDtp);
 
+    /* ===== NOVO 2.45#1: skills e créditos =====
+       1º toque na skill: borda acende e aparece a explicação com exemplo.
+       2º toque: ativa (gasta os créditos). Tocar na ativa: opção de tirar até o prazo. */
+    const SK_IC = {
+      seguro: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-width="7"/><circle cx="20" cy="20" r="13" fill="none" stroke="#ff5a5f" stroke-width="7" stroke-dasharray="10.2 10.2"/></svg>',
+      ajuste: '<svg viewBox="0 0 40 40"><path d="M8 15h10M13 10v10" stroke="#7df9c4" stroke-width="3.5" stroke-linecap="round"/><path d="M22 27h10" stroke="#ffd27d" stroke-width="3.5" stroke-linecap="round"/><text x="20" y="25" font-size="13" font-weight="900" fill="#fff" text-anchor="middle" font-family="system-ui">1</text></svg>',
+      escudo: '<svg viewBox="0 0 40 40"><path d="M20 5l12 4v9c0 9-5.5 14-12 17C13.5 32 8 27 8 18V9z" fill="#8fb4ff" stroke="#fff" stroke-width="2"/><path d="M20 9v22M12 17h16" stroke="#1c3c84" stroke-width="2.5"/></svg>',
+      dobro: '<svg viewBox="0 0 40 40"><path d="M22 4L10 22h8l-3 14 14-19h-8z" fill="#ffe14d" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><text x="31" y="37" font-size="10" font-weight="900" fill="#fff" text-anchor="middle" font-family="system-ui">x2</text></svg>',
+      marcacao: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="none" stroke="#ff7a7a" stroke-width="3"/><circle cx="20" cy="20" r="5" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M20 3v8M20 29v8M3 20h8M29 20h8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>',
+      coringa: '<svg viewBox="0 0 40 40"><rect x="6" y="9" width="16" height="22" rx="3" fill="#fff" transform="rotate(-12 14 20)"/><rect x="17" y="8" width="16" height="22" rx="3" fill="#e9d6ff" stroke="#7b3fe4" stroke-width="2" transform="rotate(10 25 19)"/><text x="25" y="24" font-size="11" font-weight="900" fill="#7b3fe4" text-anchor="middle" font-family="system-ui">2</text></svg>',
+      virada: '<svg viewBox="0 0 40 40"><path d="M20 4c3 6 10 9 10 18a10 10 0 0 1-20 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-8 2-12z" fill="#ff7b2e" stroke="#ffd166" stroke-width="2"/><path d="M20 20c2 3 4 4 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7z" fill="#ffe08a"/><text x="32" y="37" font-size="10" font-weight="900" fill="#fff" text-anchor="middle" font-family="system-ui">x3</text></svg>'
+    };
+    const SK = {
+      seguro: { n: "Seguro", cor: "#5a2030", d: "Se o jogo valer 0, vale 1.", ex: "Palpite 2x0, deu 0x1: ganha 1 em vez de 0." },
+      ajuste: { n: "Ajuste", cor: "#1f5040", d: "Você escolhe um time. Além do seu palpite, o sistema confere mais dois: com 1 gol a mais e com 1 gol a menos para esse time. Vale o que der mais pontos.", ex: "Palpite 2x1 com Ajuste no mandante: valem 2x1, 3x1 e 1x1. Deu 1x1, então vira exato." },
+      escudo: { n: "Escudo", cor: "#1c3c84", d: "Anula todas as Marcações contra você nesta rodada. Não conta no limite de 2.", ex: "Dois rivais te marcaram: os dois perdem os créditos e não ganham nada." },
+      dobro: { n: "Dobro", cor: "#6b5a10", mult: 1, d: "Pontos deste jogo em dobro.", ex: "Placar exato vira o dobro; quem acerta só o vencedor também dobra." },
+      marcacao: { n: "Marcação", cor: "#5a1f1f", d: "Escolha um rival: se ele fizer 0 neste jogo, você ganha 2.", ex: "O Seguro dele não protege, só o Escudo." },
+      coringa: { n: "Coringa", cor: "#3e2470", d: "Dois palpites neste jogo, vale o melhor.", ex: "Palpites 1x0 e 1x1, deu 1x1: vale como exato." },
+      virada: { n: "Virada", cor: "#6b2a10", mult: 1, terco: 1, d: "Pontos deste jogo em triplo. Só para o terço de baixo do ranking.", ex: "Placar exato vira o triplo." }
+    };
+    const SK_JOGO = ["seguro", "ajuste", "dobro", "marcacao", "coringa", "virada"];
+    estado.skSel = {}; estado.skTmp = {}; estado.skEsc = false; estado.skExtAberto = false;
+
+    function skDados() { return (estado.dados && estado.dados.skills) || {}; }
+    function skOn(camp) {
+      const d = skDados();
+      return !!d.cfg && !!d.carteira && d.cfg.camps.indexOf(String(camp)) >= 0 &&
+        !!estado.usuario && estado.usuario.perfil !== "ADMIN";
+    }
+    function skMinhas() { return skDados().minhas || []; }
+    function skDoJogo(jid) { return skMinhas().find(s => s.skill !== "escudo" && s.jogoId === String(jid)); }
+    function skEscudo(camp, rod) { return skMinhas().find(s => s.skill === "escudo" && s.campeonatoId === String(camp) && s.rodada === Number(rod)); }
+    function skSit(camp, rod) { return (skDados().situacao || {})[String(camp) + "|" + rod] || { pos: 0, n: 0, terco: false, desconto: false }; }
+    function skCusto(k, camp, rod) {
+      const c = Number(skDados().cfg.custos[k]) || 1;
+      return Math.max(1, c - (skSit(camp, rod).desconto && c > 1 ? 1 : 0));
+    }
+    function skFechado(j) { return j.status === "ENCERRADO" || new Date() >= new Date(j.limite); }
+    function skDaRodada(camp, rod) { return skMinhas().filter(s => s.skill !== "escudo" && s.campeonatoId === String(camp) && s.rodada === Number(rod)); }
+    function skJogo(jid) { return ((estado.dados && estado.dados.jogos) || []).find(x => String(x.id) === String(jid)); }
+    function skLimiteRodada(camp, rod) {
+      const js = ((estado.dados && estado.dados.jogos) || []).filter(j => String(j.campeonatoId) === String(camp) && Number(j.rodada) === Number(rod));
+      return js.length ? Math.min(...js.map(j => new Date(j.limite).getTime())) : 0;
+    }
+
+    function skBloqueio(j, k) {
+      const cfg = skDados().cfg, camp = String(j.campeonatoId), rod = Number(j.rodada);
+      const at = skDoJogo(j.id);
+      if (skFechado(j)) return at && at.skill === k ? "" : "Palpites fechados: as skills deste jogo estão travadas.";
+      if (at && at.skill === k) return "";
+      if (cfg.desligadas.indexOf(k) >= 0) return SK[k].n + " está desligada neste bolão.";
+      const sit = skSit(camp, rod);
+      if (SK[k].terco && !sit.terco) return "A Virada é só para quem está no terço de baixo do ranking" + (sit.pos ? " (você está em " + sit.pos + "º de " + sit.n + ")." : ".");
+      if (at) return "Este jogo já tem uma skill. Tire a atual para trocar.";
+      const rs = skDaRodada(camp, rod);
+      if (rs.length >= 2) return "Você já usou as 2 skills desta rodada.";
+      if (SK[k].mult && rs.some(s => SK[s.skill] && SK[s.skill].mult)) return "Só 1 multiplicador (Dobro ou Virada) por rodada.";
+      if (skDados().carteira.saldo < skCusto(k, camp, rod)) return "Créditos insuficientes.";
+      return "";
+    }
+
+    function skBotao(k, cls, extra, custo, lock) {
+      return `<button type="button" class="sk ${cls}" style="--c:${SK[k].cor}" ${extra} aria-label="${SK[k].n}">${SK_IC[k]}${lock ? '<span class="lk">🔒</span>' : ""}<span class="cs">${custo}</span></button>`;
+    }
+
+    function skBarHtml(j) {
+      if (!skOn(j.campeonatoId) || j.status === "ENCERRADO") return "";
+      const at = skDoJogo(j.id), sel = estado.skSel[j.id];
+      const camp = String(j.campeonatoId), rod = Number(j.rodada);
+      const sit = skSit(camp, rod);
+      const bar = SK_JOGO.map(k => {
+        const cls = at && at.skill === k ? "at" : sel === k ? "sel" : (skBloqueio(j, k) ? "off" : "");
+        return skBotao(k, cls, `data-sk="${k}" data-j="${textoSeguro(j.id)}"`, at && at.skill === k ? at.custo : skCusto(k, camp, rod), SK[k].terco && !sit.terco);
+      }).join("");
+      return `<div class="skBar">${bar}</div>` + skExpHtml(j);
+    }
+
+    function skExtrasHtml(j, k, valores, travado) {
+      const dis = travado ? "disabled" : "";
+      const jid = textoSeguro(j.id);
+      if (k === "ajuste") {
+        const v = valores.alvo === "v" ? "v" : "m";
+        return `<div class="skExtra">Time do Ajuste: <select data-skx="alvo" data-j="${jid}" ${dis}>
+          <option value="m" ${v === "m" ? "selected" : ""}>${textoSeguro(j.mandante)}</option>
+          <option value="v" ${v === "v" ? "selected" : ""}>${textoSeguro(j.visitante)}</option></select></div>`;
+      }
+      if (k === "marcacao") {
+        const rivais = skDados().rivais || [];
+        return `<div class="skExtra">Rival marcado: <select data-skx="alvo" data-j="${jid}" ${dis}>
+          <option value="">Escolher rival</option>${rivais.map(r => `<option value="${textoSeguro(r.id)}" ${String(valores.alvo) === r.id ? "selected" : ""}>${textoSeguro(r.nome)}</option>`).join("")}</select></div>`;
+      }
+      if (k === "coringa") {
+        return `<div class="skExtra">Segundo palpite: <input type="number" inputmode="numeric" min="0" max="30" data-skx="extraM" data-j="${jid}" value="${textoSeguro(valores.extraM)}" ${dis} aria-label="Segundo palpite, gols do mandante">
+          × <input type="number" inputmode="numeric" min="0" max="30" data-skx="extraV" data-j="${jid}" value="${textoSeguro(valores.extraV)}" ${dis} aria-label="Segundo palpite, gols do visitante"></div>`;
+      }
+      return "";
+    }
+
+    function skExpHtml(j) {
+      const at = skDoJogo(j.id);
+      const k = estado.skSel[j.id];
+      if (!k) return "";
+      const camp = String(j.campeonatoId), rod = Number(j.rodada);
+      const ativa = at && at.skill === k;
+      const custo = ativa ? at.custo : skCusto(k, camp, rod);
+      const cheio = Number(skDados().cfg.custos[k]) || custo;
+      const travado = skFechado(j);
+      let h = `<div class="skExp"><div class="t">${SK[k].n} · ${custo} crédito${custo > 1 ? "s" : ""}${custo < cheio ? " (desconto dos 3 últimos)" : ""}</div>
+        ${SK[k].d}<div class="ex">Exemplo: ${SK[k].ex}</div>`;
+      if (ativa) {
+        h += skExtrasHtml(j, k, at, travado);
+        h += travado ? `<div class="okk">Ativa e travada.</div>`
+          : `<div class="botoes" style="margin-top:8px"><span class="okk" style="align-self:center">Ativa.</span>
+             <button type="button" class="secundario pequeno" data-sk-rm="${textoSeguro(at.id)}" data-j="${textoSeguro(j.id)}">Tirar skill</button></div>`;
+      } else {
+        const b = skBloqueio(j, k);
+        if (b) h += `<div class="er">${textoSeguro(b)}</div>`;
+        else h += skExtrasHtml(j, k, estado.skTmp[j.id] || {}, false) + `<div class="okk">Toque de novo na skill para ativar.</div>`;
+      }
+      return h + "</div>";
+    }
+
+    function skTagEncerrado(j) {
+      const s = skOn(j.campeonatoId) ? skDoJogo(j.id) : null;
+      return s ? " · " + SK[s.skill].n : "";
+    }
+
+    // Pontos que a tela mostra no jogo encerrado (com a skill do próprio jogo).
+    function skPontos(p, j) {
+      const base = pontosFront(p, j);
+      const s = skOn(j.campeonatoId) ? skDoJogo(j.id) : null;
+      if (!s) return base;
+      const pts = (gm, gv) => pontosFront({ golsMandante: gm, golsVisitante: gv }, j);
+      if (s.skill === "seguro") return base === 0 ? 1 : base;
+      if (s.skill === "dobro") return base * 2;
+      if (s.skill === "virada") return base * 3;
+      if (s.skill === "ajuste") {
+        let m = base;
+        [-1, 1].forEach(d => {
+          const gm = Number(p.golsMandante) + (s.alvo === "v" ? 0 : d), gv = Number(p.golsVisitante) + (s.alvo === "v" ? d : 0);
+          if (gm >= 0 && gv >= 0) m = Math.max(m, pts(gm, gv));
+        });
+        return m;
+      }
+      if (s.skill === "coringa" && s.extraM !== "" && s.extraV !== "") return Math.max(base, pts(s.extraM, s.extraV));
+      return base;
+    }
+
+    function skRodadaAtual(camp) {
+      const f = $("filtroRodada") ? $("filtroRodada").value : "";
+      if (f && f !== "mata") return Number(f);
+      const ab = jogosAtuais().filter(j => String(j.campeonatoId) === String(camp) && !skFechado(j));
+      return ab.length ? Math.min(...ab.map(j => Number(j.rodada))) : null;
+    }
+
+    function desenharCarteira(pulo) {
+      const box = $("skCarteira");
+      if (!box) return;
+      const camp = campSelecionado();
+      if (!skOn(camp)) { box.innerHTML = ""; return; }
+      const c = skDados().carteira;
+      const rod = skRodadaAtual(camp);
+      const usadas = rod == null ? 0 : skDaRodada(camp, rod).length;
+      const mult = rod == null ? 0 : skDaRodada(camp, rod).filter(s => SK[s.skill] && SK[s.skill].mult).length;
+      const sit = rod == null ? null : skSit(camp, rod);
+      const pct = Math.min(100, Math.round(c.saldo / (c.max || 15) * 100));
+      let escudo = "";
+      if (rod != null) {
+        const e = skEscudo(camp, rod);
+        const aberto = Date.now() < skLimiteRodada(camp, rod);
+        const cls = e ? "at" : estado.skEsc ? "sel" : (!aberto || c.saldo < skCusto("escudo", camp, rod) || skDados().cfg.desligadas.indexOf("escudo") >= 0 ? "off" : "");
+        escudo = `<span style="display:inline-flex;align-items:center;gap:8px">${skBotao("escudo", cls, `data-sk-esc="1"`, e ? e.custo : skCusto("escudo", camp, rod), false)}
+          <span class="muted" style="font-size:12px">Escudo da rodada ${rod}</span></span>`;
+        if (estado.skEsc || e) {
+          const s = SK.escudo;
+          let acao;
+          if (!aberto) acao = `<div class="okk">${e ? "Ativo e travado." : "A rodada já começou."}</div>`;
+          else if (e) acao = `<div class="botoes" style="margin-top:8px"><span class="okk" style="align-self:center">Ativo.</span><button type="button" class="secundario pequeno" data-sk-rm="${textoSeguro(e.id)}">Tirar Escudo</button></div>`;
+          else if (c.saldo < skCusto("escudo", camp, rod)) acao = `<div class="er">Créditos insuficientes.</div>`;
+          else acao = `<div class="okk">Toque de novo no Escudo para ativar.</div>`;
+          escudo += estado.skEsc || !aberto ? `<div class="skExp" style="width:100%"><div class="t">Escudo · ${e ? e.custo : skCusto("escudo", camp, rod)} crédito</div>${s.d}<div class="ex">Exemplo: ${s.ex}</div>${acao}</div>` : "";
+        }
+      }
+      const ext = estado.skExtAberto ? `<div class="card skExt">${(c.extrato || []).map(x =>
+        `<div class="linha"><span>${textoSeguro(x.m)}</span><strong class="${x.q < 0 ? "" : "verde"}">${x.q > 0 ? "+" : ""}${x.q}</strong></div>`).join("") || '<div class="muted">Sem movimentos.</div>'}</div>` : "";
+      box.innerHTML = `<div class="wal${pulo ? " pop" : ""}" id="skWal" role="button" tabindex="0" aria-label="Minha carteira, toque para ver o extrato">
+          <div class="flap"><span>Minha carteira</span><span class="snap"></span></div>
+          <div class="wb"><div class="coin">C</div><div style="flex:1;min-width:0"><b class="saldo">${c.saldo}</b> <span class="un">créditos grátis</span>
+            <div class="meter"><i style="width:${pct}%"></i></div><small>${c.saldo} de ${c.max} · zera no fim da temporada · toque para ver o extrato</small></div></div>
+        </div>${ext}
+        <div class="skChips">${rod != null ? `<span class="ch">Skills na rodada <b>${usadas}/2</b></span><span class="ch">Multiplicador <b>${mult}/1</b></span>` : ""}
+          ${sit && sit.pos ? `<span class="ch">Antes da rodada: <b>${sit.pos}º de ${sit.n}</b></span>` : ""}</div>
+        <div class="skChips">${escudo}</div>`;
+    }
+
+    // Redesenha os cartões abertos da mesma rodada (limites e saldo mudam para todos).
+    function skRedesenhar(jid) {
+      const j = jid ? skJogo(jid) : null;
+      const camp = j ? String(j.campeonatoId) : campSelecionado();
+      const ids = [...document.querySelectorAll("#listaJogos article.jogo")].map(el => el.id.replace("jogo_", ""))
+        .filter(id => { const x = skJogo(id); return x && String(x.campeonatoId) === camp && x.status !== "ENCERRADO"; });
+      if (ids.length) atualizarCartoesJogo(ids);
+    }
+
+    function skAplicar(r) {
+      const d = skDados();
+      if (r && r.minhas) d.minhas = r.minhas;
+      if (r && r.carteira) d.carteira = r.carteira;
+    }
+
+    async function skAtivar(payload, jid) {
+      try {
+        const r = await executar("ativarSkill", estado.token, payload);
+        skAplicar(r);
+        if (jid) estado.skSel[jid] = null; else estado.skEsc = false;
+        mostrarMensagem(r.mensagem || "Skill ativada.", "ok");
+      } catch (erro) {}
+      skRedesenhar(jid);
+      desenharCarteira(true);
+    }
+
+    document.addEventListener("click", async e => {
+      const b = e.target.closest("[data-sk]");
+      if (b) {
+        e.preventDefault();
+        const jid = b.dataset.j, k = b.dataset.sk, j = skJogo(jid);
+        if (!j) return;
+        const at = skDoJogo(jid);
+        if (at && at.skill === k) {
+          estado.skSel[jid] = estado.skSel[jid] === k ? null : k;
+        } else if (estado.skSel[jid] === k && !skBloqueio(j, k)) {
+          const t = estado.skTmp[jid] || {};
+          const payload = { skill: k, jogoId: jid };
+          if (k === "ajuste") payload.alvo = t.alvo === "v" ? "v" : "m";
+          if (k === "marcacao") {
+            if (!t.alvo) return mostrarMensagem("Escolha o rival da Marcação.", "erro");
+            payload.alvo = t.alvo;
+          }
+          if (k === "coringa") {
+            if (t.extraM === "" || t.extraV === "" || t.extraM == null || t.extraV == null) return mostrarMensagem("Preencha o segundo palpite do Coringa.", "erro");
+            payload.extraM = t.extraM; payload.extraV = t.extraV;
+          }
+          return skAtivar(payload, jid);
+        } else {
+          estado.skSel[jid] = k;
+          const p = palpiteSalvo(jid);
+          estado.skTmp[jid] = { alvo: k === "ajuste" ? "m" : "", extraM: p ? p.golsMandante : "", extraV: p ? p.golsVisitante : "" };
+        }
+        atualizarCartoesJogo([jid]);
+        return;
+      }
+      if (e.target.closest("[data-sk-esc]")) {
+        e.preventDefault();
+        const camp = campSelecionado(), rod = skRodadaAtual(camp);
+        if (rod == null) return;
+        const esc = skEscudo(camp, rod);
+        const aberto = Date.now() < skLimiteRodada(camp, rod);
+        if (esc || !aberto) { estado.skEsc = !estado.skEsc; return desenharCarteira(); }
+        if (estado.skEsc && skDados().carteira.saldo >= skCusto("escudo", camp, rod)) {
+          return skAtivar({ skill: "escudo", campeonatoId: camp, rodada: rod }, null);
+        }
+        estado.skEsc = !estado.skEsc;
+        return desenharCarteira();
+      }
+      const rm = e.target.closest("[data-sk-rm]");
+      if (rm) {
+        e.preventDefault();
+        const jid = rm.dataset.j;
+        try {
+          const r = await executar("removerSkill", estado.token, rm.dataset.skRm);
+          skAplicar(r);
+          if (jid) estado.skSel[jid] = null; else estado.skEsc = false;
+          mostrarMensagem(r.mensagem || "Skill retirada.", "ok");
+        } catch (erro) {}
+        skRedesenhar(jid);
+        desenharCarteira(true);
+        return;
+      }
+      if (e.target.closest("#skWal")) {
+        estado.skExtAberto = !estado.skExtAberto;
+        desenharCarteira();
+      }
+    });
+
+    document.addEventListener("change", e => {
+      const el = e.target.closest("[data-skx]");
+      if (!el) return;
+      const jid = el.dataset.j, campo = el.dataset.skx;
+      let v = el.value;
+      if (campo !== "alvo") v = v === "" ? "" : Math.max(0, Math.min(30, Math.floor(Number(v)) || 0));
+      const at = skDoJogo(jid);
+      if (at && at.skill === estado.skSel[jid]) {
+        // skill já ativa: grava a troca (time, rival ou segundo palpite) sem cobrar de novo
+        const payload = { skill: at.skill, jogoId: jid, alvo: at.alvo, extraM: at.extraM, extraV: at.extraV };
+        payload[campo] = v;
+        if (at.skill === "marcacao" && !payload.alvo) return;
+        if (at.skill === "coringa" && (payload.extraM === "" || payload.extraV === "")) return;
+        skAtivar(payload, jid).then(() => { estado.skSel[jid] = at.skill; atualizarCartoesJogo([jid]); });
+        return;
+      }
+      (estado.skTmp[jid] = estado.skTmp[jid] || {})[campo] = v;
+    });
+
+    // Tags das skills reveladas nos "palpites da galera".
+    function skTagsGalera(jogoId, usuarioId) {
+      const rev = skDados().reveladas || [];
+      const j = skJogo(jogoId);
+      const tags = rev.filter(s => s.usuarioId === String(usuarioId) && (s.jogoId === String(jogoId) ||
+        (s.skill === "escudo" && j && s.campeonatoId === String(j.campeonatoId) && s.rodada === Number(j.rodada))))
+        .map(s => s.skill === "marcacao" ? "🎯 marcou " + s.alvoNome
+          : s.skill === "coringa" && s.extraM !== "" ? "🃏 Coringa " + s.extraM + "×" + s.extraV
+          : s.skill === "ajuste" ? "±1 Ajuste" : (s.skill === "escudo" ? "🛡️ " : "") + SK[s.skill].n);
+      return tags.map(t => `<span class="skTag">${textoSeguro(t)}</span>`).join("");
+    }
+
+    // Admin > Skills e créditos
+    function skPreencherAdm() {
+      const cfg = skDados().cfg;
+      if (!cfg) return;
+      const camps = ((estado.dados && estado.dados.campeonatos) || []).filter(c => c.status !== "encerrado");
+      $("skCampsAdm").innerHTML = camps.length ? camps.map(c => `<label style="display:flex;gap:8px;align-items:center;margin:6px 0">
+          <input type="checkbox" data-skcamp="${textoSeguro(c.id)}" ${cfg.camps.indexOf(String(c.id)) >= 0 ? "checked" : ""} style="width:auto;margin:0">
+          ${textoSeguro(c.nome)}${c.status === "pendente" ? ' <span class="muted">(próxima temporada)</span>' : ""}</label>`).join("")
+        : '<div class="muted">Nenhum campeonato aberto.</div>';
+      $("skCustosAdm").innerHTML = Object.keys(SK).map(k => `<div class="linha" style="gap:10px">
+          <span style="display:flex;align-items:center;gap:10px">${skBotao(k, "", 'tabindex="-1" disabled', cfg.custos[k], false)}<strong>${SK[k].n}</strong></span>
+          <span style="display:flex;align-items:center;gap:8px">
+            <input type="number" min="1" max="10" data-skcusto="${k}" value="${cfg.custos[k]}" style="width:60px;margin:0;text-align:center" aria-label="Custo de ${SK[k].n}">
+            <label style="display:flex;gap:6px;align-items:center;margin:0;font-size:13px"><input type="checkbox" data-skliga="${k}" ${cfg.desligadas.indexOf(k) < 0 ? "checked" : ""} style="width:auto;margin:0">ligada</label>
+          </span></div>`).join("");
+      $("skIni").value = cfg.saldoInicial;
+      $("skMax").value = cfg.saldoMax;
+    }
+
+    $("formSkills").addEventListener("submit", async e => {
+      e.preventDefault();
+      const cfg = {
+        camps: [...document.querySelectorAll("[data-skcamp]")].filter(x => x.checked).map(x => x.dataset.skcamp),
+        custos: {},
+        desligadas: [...document.querySelectorAll("[data-skliga]")].filter(x => !x.checked).map(x => x.dataset.skliga),
+        saldoInicial: Number($("skIni").value),
+        saldoMax: Number($("skMax").value)
+      };
+      document.querySelectorAll("[data-skcusto]").forEach(x => { cfg.custos[x.dataset.skcusto] = Number(x.value); });
+      try {
+        const r = await executar("salvarConfigSkills", estado.token, cfg);
+        await atualizarDadosSemBloqueio();
+        skPreencherAdm();
+        mostrarMensagem(r.mensagem || "Skills e créditos salvos.", "ok");
+      } catch (erro) {}
+    });
+
     /* ===== Administração em menu (ALTERADO 2.43#1: grupos e abas) ===== */
     // Cada cartão do admin tem data-adm (tela) e, quando a tela tem abas, data-sub (aba).
     const ADM_TELAS = {
@@ -5085,6 +5500,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       perfis: { t: "🎨 Avatares e músicas" },
       regras: { t: "⏱️ Regras de palpite" },
       backup: { t: "💾 Backup" },
+      skills: { t: "✨ Skills e créditos" }, // NOVO 2.45#1
       boloes: { t: "🗂️ Bolões", abas: [["lista", "Bolões"], ["novo", "Novo bolão"]] } // NOVO 2.44#1
     };
 
@@ -5105,6 +5521,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       $("admAbas").classList.toggle("oculto", !abas.length);
       $("admAbas").dataset.tela = tela;
       if (tela === "backup") atualizarStatusBackup();
+      if (tela === "skills") skPreencherAdm(); // NOVO 2.45#1
       if (tela === "boloes" && sub === "lista") carregarBoloes(); // NOVO 2.44#1
       if (tela === "membros" && sub === "acessos") atualizarAcessos();
       window.scrollTo({ top: 0 });
@@ -5321,6 +5738,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.44#1 · 19/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.45#1 · 19/12/26</footer>
 </body>
 </html>
