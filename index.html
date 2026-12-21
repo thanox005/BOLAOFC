@@ -608,6 +608,7 @@
     .sk.sel { border-color: var(--azul); box-shadow: 0 0 0 3px #4c8dff55, 0 0 14px #4c8dffaa; transform: translateY(-2px); }
     .sk.at { border-color: var(--verde); box-shadow: 0 0 0 3px #39d98a55, 0 0 16px #39d98acc; }
     .sk.off { filter: grayscale(1) brightness(.55); }
+    .sk.pend { border-style: dashed; } /* NOVO 2.45#2: marcada, falta salvar */
     .sk .lk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; }
     .sk:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
     .skExp { margin-top: 10px; background: var(--campo); border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; font-size: 14px; text-align: left; }
@@ -858,7 +859,7 @@
         <div class="card">
           <h2>Jogos e palpites</h2>
           <p class="muted">
-            Você ganha 5 pontos pelo placar exato e 3 por acertar vitória,
+            Você ganha <span id="txtPtsExato">5</span> pontos pelo placar exato e 3 por acertar vitória,
             empate ou derrota. Preencha quantos quiser e salve todos de uma vez.
           </p>
           <div id="avisoTempAdmin" class="aviso oculto" style="margin-bottom:10px"></div><!-- NOVO -->
@@ -1290,6 +1291,14 @@
             <label>Título padrão do campeão
               <select id="campEditTitulo"></select>
             </label>
+            <!-- NOVO 2.46#1 -->
+            <label>Pontos do placar exato
+              <select id="campEditPtsExato">
+                <option value="6">6 pontos (regra 2027)</option>
+                <option value="5">5 pontos (regra 2026)</option>
+              </select>
+            </label>
+            <div class="muted" style="font-size:13px;margin:-4px 0 6px">Só muda antes do primeiro resultado lançado. Resultado certo vale 3.</div>
             <div class="botoes"><button type="submit" class="pequeno">Salvar</button></div>
             <div id="campEditStatus" class="muted" style="font-size:13px;margin-top:8px"></div>
             <div class="zonaPerigo">
@@ -1320,6 +1329,13 @@
               </select>
             </label>
             <div id="campTipoInfo" class="muted" style="font-size:13px;margin:-4px 0 6px"></div>
+            <!-- NOVO 2.46#1 -->
+            <label>Pontos do placar exato
+              <select id="campPtsExato">
+                <option value="6" selected>6 pontos (regra 2027)</option>
+                <option value="5">5 pontos (regra 2026)</option>
+              </select>
+            </label>
             <label id="lblCampRodPontos" class="oculto"><span id="txtCampRodPontos">Rodadas da fase de pontos corridos</span>
               <input id="campRodPontos" type="number" min="1" max="60" inputmode="numeric">
             </label>
@@ -2666,6 +2682,7 @@
       const filtro = $("filtroRodada").value;
       // NOVO 2.42#1: no campeonato misto, as rodadas são só da parte de pontos; a chave fica no chip "Mata-mata"
       const campJ = campSelecionado();
+      $("txtPtsExato").textContent = ptsExatoCamp(campJ); // NOVO 2.46#1
       const misto = campMisto(campJ), soChave = campSoChave(campJ);
       const baseJogos = misto ? jogosAtuais().filter(j => !ehJogoChave(j)) : jogosAtuais();
       const aberto = j => j.status !== "ENCERRADO" && new Date() < new Date(j.limite);
@@ -2733,10 +2750,19 @@
           ';display:inline-block;border:1px solid var(--borda)"></i>').join("") + "</span>";
     }
 
+    // NOVO 2.46#1: pontos do placar exato do campeonato (5 nos antigos, 6 nos novos)
+    function ptsExatoCamp(id) {
+      const c = ((estado.dados && estado.dados.campeonatos) || []).find(x => String(x.id) === String(id || "BR2026"));
+      return c && Number(c.ptsExato) === 6 ? 6 : 5;
+    }
+    function exatoCli(p, j) {
+      return Number(p.golsMandante) === Number(j.golsMandante) && Number(p.golsVisitante) === Number(j.golsVisitante);
+    }
+
     function pontosFront(p, j) {
       const pm = Number(p.golsMandante), pv = Number(p.golsVisitante);
       const rm = Number(j.golsMandante), rv = Number(j.golsVisitante);
-      if (pm === rm && pv === rv) return 5;
+      if (pm === rm && pv === rv) return ptsExatoCamp(j.campeonatoId); // ALTERADO 2.46#1
       return Math.sign(pm - pv) === Math.sign(rm - rv) ? 3 : 0;
     }
 
@@ -2989,14 +3015,16 @@
       atualizarHall();
       const n = estado.dados && estado.usuario && estado.usuario.perfil !== "ADMIN"
         ? sujosRodada().length : 0;
-      const visivel = n > 0 &&
+      const nSk = estado.dados && estado.usuario && estado.usuario.perfil !== "ADMIN" ? skNPendentes() : 0; // NOVO 2.45#2
+      const visivel = n + nSk > 0 &&
         !$("painelJogos").classList.contains("oculto") &&
         !$("telaApp").classList.contains("oculto");
       $("barraSalvar").classList.toggle("oculto", !visivel);
       document.body.classList.toggle("comBarra", visivel);
       const rod = $("filtroRodada") ? $("filtroRodada").value : "";
       const rotulo = rod ? "da rodada " + rod : "";
-      $("btnSalvarTodos").textContent = (n === 1 ? "Salvar 1 palpite " : "Salvar " + n + " palpites ") + rotulo;
+      $("btnSalvarTodos").textContent = !n && nSk ? (nSk === 1 ? "Salvar 1 skill" : "Salvar " + nSk + " skills")
+        : (n === 1 ? "Salvar 1 palpite " : "Salvar " + n + " palpites ") + (nSk ? "e " + nSk + (nSk === 1 ? " skill " : " skills ") : "") + rotulo;
     }
 
     $("listaJogos").addEventListener("input", e => {
@@ -3030,7 +3058,8 @@
 
     async function salvarTodosPalpites() {
       const lista = sujosRodada();
-      if (!lista.length) return;
+      const temSkills = skNPendentes() > 0; // NOVO 2.45#2: skills marcadas vão junto
+      if (!lista.length && !temSkills) return;
 
       const incompleto = lista.find(x => x.m === "" || x.v === "");
       if (incompleto) {
@@ -3047,6 +3076,7 @@
       const btn = $("btnSalvarTodos");
       btn.disabled = true;
       try {
+        if (!lista.length) { await salvarSkillsMarcadas(0, false); return; } // NOVO 2.45#2: só skills
         const r = await executar("salvarPalpitesLote", estado.token,
           lista.map(x => ({ jogoId: x.jogoId, golsMandante: Number(x.m), golsVisitante: Number(x.v) })));
 
@@ -3070,12 +3100,14 @@
             return (j ? j.mandanteSigla + " x " + j.visitanteSigla : "jogo") + " (" + x.motivo.replace(/\.$/, "").toLowerCase() + ")";
           });
           recusados.forEach(x => delete estado.rascunho[x.jogoId]);
+          if (temSkills) await salvarSkillsMarcadas(r.salvos, true); // NOVO 2.45#2
           await atualizarDadosSemBloqueio();
           mostrarMensagem(r.salvos + " palpite(s) salvo(s). Não foram salvos: " + nomes.join(", ") + ".", "");
         } else {
           atualizarCartoesJogo(salvosIds);
           desenharMeusPalpites();
-          mostrarMensagem(r.salvos === 1 ? "Palpite salvo!" : r.salvos + " palpites salvos!", "ok");
+          if (temSkills) await salvarSkillsMarcadas(r.salvos, false); // NOVO 2.45#2
+          else mostrarMensagem(r.salvos === 1 ? "Palpite salvo!" : r.salvos + " palpites salvos!", "ok");
         }
 
         salvosIds.forEach(id => {
@@ -3090,12 +3122,31 @@
       }
     }
 
+    // NOVO 2.45#2: grava as skills marcadas e avisa junto com os palpites.
+    async function salvarSkillsMarcadas(nPalpites, calado) {
+      try {
+        const r = await skSalvarLote();
+        skRedesenhar(null);
+        desenharCarteira(true);
+        if (calado) return;
+        const txtP = nPalpites ? (nPalpites === 1 ? "1 palpite" : nPalpites + " palpites") + " e " : "";
+        const txtS = r.salvas === 1 ? "1 skill" : r.salvas + " skills";
+        if (r.recusadas && r.recusadas.length) {
+          mostrarMensagem(txtP + txtS + " salvos. Não foram salvas: " + r.recusadas.map(skNomeRecusa).join(", ") + ".", "");
+        } else {
+          mostrarMensagem(txtP + txtS + (nPalpites + r.salvas === 1 ? " salvo!" : " salvos!"), "ok");
+        }
+      } catch (erro) {
+        // a mensagem já foi mostrada; as skills continuam marcadas na tela
+      }
+    }
+
     $("btnSalvarTodos").addEventListener("click", salvarTodosPalpites);
 
     function pontosCliente(p, j) {
       const pm = Number(p.golsMandante), pv = Number(p.golsVisitante);
       const rm = Number(j.golsMandante), rv = Number(j.golsVisitante);
-      if (pm === rm && pv === rv) return 5;
+      if (pm === rm && pv === rv) return ptsExatoCamp(j.campeonatoId); // ALTERADO 2.46#1
       return Math.sign(pm - pv) === Math.sign(rm - rv) ? 3 : 0;
     }
 
@@ -3123,7 +3174,7 @@
               const pts = pontosCliente(p, j);
               u.pontos += pts;
               u.palpitesFeitos++;
-              if (pts === 5) u.exatos++;
+              if (exatoCli(p, j)) u.exatos++; // ALTERADO 2.46#1
             });
         });
 
@@ -3147,7 +3198,7 @@
             const pts = pontosCliente(p, j);
             u.pontos += pts;
             u.palpitesFeitos++;
-            if (pts === 5) u.exatos++;
+            if (exatoCli(p, j)) u.exatos++; // ALTERADO 2.46#1
           });
         });
       lista.sort((a, b) => b.pontos - a.pontos || b.exatos - a.exatos || a.nome.localeCompare(b.nome));
@@ -3275,7 +3326,7 @@
           const acertou = Math.sign(palpite.golsMandante -
             palpite.golsVisitante) === Math.sign(rm - rv);
 
-          pontos = `<div class="muted">${exato ? "5 pontos — placar exato" :
+          pontos = `<div class="muted">${exato ? ptsExatoCamp(j.campeonatoId) + " pontos — placar exato" :
             acertou ? "3 pontos — resultado correto" :
             "0 pontos"}</div>`;
         }
@@ -3390,6 +3441,7 @@
       selEd.innerHTML = campsEd.map(c => `<option value="${textoSeguro(c.id)}">${textoSeguro(c.nome)}${statusCamp(c) === "encerrado" ? " · encerrado" : statusCamp(c) === "pendente" ? " · aguardando início" : ""}</option>`).join("");
       selEd.value = campsEd.some(c => String(c.id) === anteriorEd) ? anteriorEd : (campsEd[0] ? campsEd[0].id : "");
       if (!$("campEditNome").value && campsEd[0]) $("campEditNome").value = campsEd[0].nome;
+      if (document.activeElement !== $("campEditPtsExato")) $("campEditPtsExato").value = String(ptsExatoCamp(selEd.value)); // NOVO 2.46#1
       atualizarCampEditStatus(); // NOVO
       atualizarTitulosAdm();
       desenharPalpitesAdmin();
@@ -4419,6 +4471,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       const c = (estado.dados.campeonatos || []).find(x => String(x.id) === e.target.value);
       $("campEditNome").value = c ? c.nome : "";
       $("campEditTitulo").value = c ? (c.tituloCampeao || "") : "";
+      $("campEditPtsExato").value = String(ptsExatoCamp(e.target.value)); // NOVO 2.46#1
       atualizarCampEditStatus(); // NOVO
     });
 
@@ -4427,9 +4480,10 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       const id = $("campEditSel").value;
       if (!id) return;
       try {
-        await executar("editarCampeonato", estado.token, id, $("campEditNome").value, $("campEditTitulo").value);
+        await executar("editarCampeonato", estado.token, id, $("campEditNome").value, $("campEditTitulo").value,
+          Number($("campEditPtsExato").value)); // ALTERADO 2.46#1
         await atualizarDadosSemBloqueio();
-        mostrarMensagem("Nome do campeonato alterado.", "ok");
+        mostrarMensagem("Campeonato salvo.", "ok");
       } catch (erro) {}
     });
 
@@ -4500,7 +4554,8 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
         const opcoes = {
           inicio: $("campInicio").value, idaVolta: $("campIdaVolta").checked,
           finalUnica: $("campFinalUnica").checked, terceiro: $("campTerceiro").checked,
-          rodadasPontos: $("campRodPontos").value, rankingGeral: $("campRankGeral").checked
+          rodadasPontos: $("campRodPontos").value, rankingGeral: $("campRankGeral").checked,
+          ptsExato: Number($("campPtsExato").value) // NOVO 2.46#1
         };
         const r = await executar("criarCampeonato", estado.token, $("campNome").value,
           $("campTipo").value, $("campFinalista").value, $("campData").value, opcoes);
@@ -5153,7 +5208,9 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       virada: { n: "Virada", cor: "#6b2a10", mult: 1, terco: 1, d: "Pontos deste jogo em triplo. Só para o terço de baixo do ranking.", ex: "Placar exato vira o triplo." }
     };
     const SK_JOGO = ["seguro", "ajuste", "dobro", "marcacao", "coringa", "virada"];
-    estado.skSel = {}; estado.skTmp = {}; estado.skEsc = false; estado.skExtAberto = false;
+    // ALTERADO 2.45#2: marcar/tirar skill não chama o servidor; fica em estado.skRasc até "Salvar palpites".
+    // skRasc["j:"+jogoId] ou ["e:"+camp+"|"+rodada] = { rm: id da skill salva a tirar | null, at: skill marcada | null }
+    estado.skSel = {}; estado.skTmp = {}; estado.skEsc = false; estado.skExtAberto = false; estado.skRasc = {};
 
     function skDados() { return (estado.dados && estado.dados.skills) || {}; }
     function skOn(camp) {
@@ -5162,15 +5219,47 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
         !!estado.usuario && estado.usuario.perfil !== "ADMIN";
     }
     function skMinhas() { return skDados().minhas || []; }
-    function skDoJogo(jid) { return skMinhas().find(s => s.skill !== "escudo" && s.jogoId === String(jid)); }
-    function skEscudo(camp, rod) { return skMinhas().find(s => s.skill === "escudo" && s.campeonatoId === String(camp) && s.rodada === Number(rod)); }
+    function skSalva(jid) { return skMinhas().find(s => s.skill !== "escudo" && s.jogoId === String(jid)); }
+    function skEscudoSalvo(camp, rod) { return skMinhas().find(s => s.skill === "escudo" && s.campeonatoId === String(camp) && s.rodada === Number(rod)); }
+    function skEf(chave, salva) {
+      const e = estado.skRasc[chave];
+      if (e && e.at) return Object.assign({ pendente: true, id: salva ? salva.id : "" }, e.at);
+      if (e && e.rm) return null;
+      return salva || null;
+    }
+    // Skill que vale na tela (salva ou marcada para salvar)
+    function skDoJogo(jid) { return skEf("j:" + jid, skSalva(jid)); }
+    function skEscudo(camp, rod) { return skEf("e:" + camp + "|" + rod, skEscudoSalvo(camp, rod)); }
+    function skOps() {
+      const ops = [];
+      Object.keys(estado.skRasc).forEach(k => {
+        const e = estado.skRasc[k];
+        if (e.rm) ops.push({ tipo: "remover", id: e.rm });
+        if (e.at) ops.push(Object.assign({ tipo: "ativar" }, e.at));
+      });
+      return ops;
+    }
+    function skNPendentes() { return Object.keys(estado.skRasc).filter(k => estado.skRasc[k].rm || estado.skRasc[k].at).length; }
+    function skSaldo() {
+      let s = Number((skDados().carteira || {}).saldo) || 0;
+      Object.keys(estado.skRasc).forEach(k => {
+        const e = estado.skRasc[k];
+        if (e.rm) { const x = skMinhas().find(m => m.id === e.rm); if (x) s += x.custo; }
+        if (e.at && !e.at.upd) s -= Number(e.at.custo) || 0;
+      });
+      return s;
+    }
+    function skLimpaRasc(chave) { const e = estado.skRasc[chave]; if (e && !e.rm && !e.at) delete estado.skRasc[chave]; }
     function skSit(camp, rod) { return (skDados().situacao || {})[String(camp) + "|" + rod] || { pos: 0, n: 0, terco: false, desconto: false }; }
     function skCusto(k, camp, rod) {
       const c = Number(skDados().cfg.custos[k]) || 1;
       return Math.max(1, c - (skSit(camp, rod).desconto && c > 1 ? 1 : 0));
     }
     function skFechado(j) { return j.status === "ENCERRADO" || new Date() >= new Date(j.limite); }
-    function skDaRodada(camp, rod) { return skMinhas().filter(s => s.skill !== "escudo" && s.campeonatoId === String(camp) && s.rodada === Number(rod)); }
+    function skDaRodada(camp, rod) {
+      return ((estado.dados && estado.dados.jogos) || []).filter(j => String(j.campeonatoId) === String(camp) && Number(j.rodada) === Number(rod))
+        .map(j => skDoJogo(j.id)).filter(Boolean);
+    }
     function skJogo(jid) { return ((estado.dados && estado.dados.jogos) || []).find(x => String(x.id) === String(jid)); }
     function skLimiteRodada(camp, rod) {
       const js = ((estado.dados && estado.dados.jogos) || []).filter(j => String(j.campeonatoId) === String(camp) && Number(j.rodada) === Number(rod));
@@ -5189,7 +5278,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       const rs = skDaRodada(camp, rod);
       if (rs.length >= 2) return "Você já usou as 2 skills desta rodada.";
       if (SK[k].mult && rs.some(s => SK[s.skill] && SK[s.skill].mult)) return "Só 1 multiplicador (Dobro ou Virada) por rodada.";
-      if (skDados().carteira.saldo < skCusto(k, camp, rod)) return "Créditos insuficientes.";
+      if (skSaldo() < skCusto(k, camp, rod)) return "Créditos insuficientes.";
       return "";
     }
 
@@ -5203,7 +5292,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       const camp = String(j.campeonatoId), rod = Number(j.rodada);
       const sit = skSit(camp, rod);
       const bar = SK_JOGO.map(k => {
-        const cls = at && at.skill === k ? "at" : sel === k ? "sel" : (skBloqueio(j, k) ? "off" : "");
+        const cls = at && at.skill === k ? (at.pendente && !at.upd ? "at pend" : "at") : sel === k ? "sel" : (skBloqueio(j, k) ? "off" : "");
         return skBotao(k, cls, `data-sk="${k}" data-j="${textoSeguro(j.id)}"`, at && at.skill === k ? at.custo : skCusto(k, camp, rod), SK[k].terco && !sit.terco);
       }).join("");
       return `<div class="skBar">${bar}</div>` + skExpHtml(j);
@@ -5243,9 +5332,10 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
         ${SK[k].d}<div class="ex">Exemplo: ${SK[k].ex}</div>`;
       if (ativa) {
         h += skExtrasHtml(j, k, at, travado);
+        const rotulo = at.pendente ? "Marcada. Ela é gravada quando você tocar em Salvar." : "Ativa.";
         h += travado ? `<div class="okk">Ativa e travada.</div>`
-          : `<div class="botoes" style="margin-top:8px"><span class="okk" style="align-self:center">Ativa.</span>
-             <button type="button" class="secundario pequeno" data-sk-rm="${textoSeguro(at.id)}" data-j="${textoSeguro(j.id)}">Tirar skill</button></div>`;
+          : `<div class="botoes" style="margin-top:8px"><span class="okk" style="align-self:center">${rotulo}</span>
+             <button type="button" class="secundario pequeno" data-sk-tirar="${textoSeguro(j.id)}">Tirar skill</button></div>`;
       } else {
         const b = skBloqueio(j, k);
         if (b) h += `<div class="er">${textoSeguro(b)}</div>`;
@@ -5292,7 +5382,8 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       if (!box) return;
       const camp = campSelecionado();
       if (!skOn(camp)) { box.innerHTML = ""; return; }
-      const c = skDados().carteira;
+      const c = Object.assign({}, skDados().carteira, { saldo: skSaldo() });
+      const nPend = skNPendentes();
       const rod = skRodadaAtual(camp);
       const usadas = rod == null ? 0 : skDaRodada(camp, rod).length;
       const mult = rod == null ? 0 : skDaRodada(camp, rod).filter(s => SK[s.skill] && SK[s.skill].mult).length;
@@ -5302,14 +5393,14 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       if (rod != null) {
         const e = skEscudo(camp, rod);
         const aberto = Date.now() < skLimiteRodada(camp, rod);
-        const cls = e ? "at" : estado.skEsc ? "sel" : (!aberto || c.saldo < skCusto("escudo", camp, rod) || skDados().cfg.desligadas.indexOf("escudo") >= 0 ? "off" : "");
+        const cls = e ? (e.pendente ? "at pend" : "at") : estado.skEsc ? "sel" : (!aberto || c.saldo < skCusto("escudo", camp, rod) || skDados().cfg.desligadas.indexOf("escudo") >= 0 ? "off" : "");
         escudo = `<span style="display:inline-flex;align-items:center;gap:8px">${skBotao("escudo", cls, `data-sk-esc="1"`, e ? e.custo : skCusto("escudo", camp, rod), false)}
           <span class="muted" style="font-size:12px">Escudo da rodada ${rod}</span></span>`;
         if (estado.skEsc || e) {
           const s = SK.escudo;
           let acao;
           if (!aberto) acao = `<div class="okk">${e ? "Ativo e travado." : "A rodada já começou."}</div>`;
-          else if (e) acao = `<div class="botoes" style="margin-top:8px"><span class="okk" style="align-self:center">Ativo.</span><button type="button" class="secundario pequeno" data-sk-rm="${textoSeguro(e.id)}">Tirar Escudo</button></div>`;
+          else if (e) acao = `<div class="botoes" style="margin-top:8px"><span class="okk" style="align-self:center">${e.pendente ? "Marcado. É gravado quando você tocar em Salvar." : "Ativo."}</span><button type="button" class="secundario pequeno" data-sk-tirar-esc="1">Tirar Escudo</button></div>`;
           else if (c.saldo < skCusto("escudo", camp, rod)) acao = `<div class="er">Créditos insuficientes.</div>`;
           else acao = `<div class="okk">Toque de novo no Escudo para ativar.</div>`;
           escudo += estado.skEsc || !aberto ? `<div class="skExp" style="width:100%"><div class="t">Escudo · ${e ? e.custo : skCusto("escudo", camp, rod)} crédito</div>${s.d}<div class="ex">Exemplo: ${s.ex}</div>${acao}</div>` : "";
@@ -5320,14 +5411,14 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       box.innerHTML = `<div class="wal${pulo ? " pop" : ""}" id="skWal" role="button" tabindex="0" aria-label="Minha carteira, toque para ver o extrato">
           <div class="flap"><span>Minha carteira</span><span class="snap"></span></div>
           <div class="wb"><div class="coin">C</div><div style="flex:1;min-width:0"><b class="saldo">${c.saldo}</b> <span class="un">créditos grátis</span>
-            <div class="meter"><i style="width:${pct}%"></i></div><small>${c.saldo} de ${c.max} · zera no fim da temporada · toque para ver o extrato</small></div></div>
+            <div class="meter"><i style="width:${pct}%"></i></div><small>${nPend ? nPend + (nPend === 1 ? " skill marcada, falta salvar" : " skills marcadas, falta salvar") : c.saldo + " de " + c.max + " · zera no fim da temporada · toque para ver o extrato"}</small></div></div>
         </div>${ext}
         <div class="skChips">${rod != null ? `<span class="ch">Skills na rodada <b>${usadas}/2</b></span><span class="ch">Multiplicador <b>${mult}/1</b></span>` : ""}
           ${sit && sit.pos ? `<span class="ch">Antes da rodada: <b>${sit.pos}º de ${sit.n}</b></span>` : ""}</div>
         <div class="skChips">${escudo}</div>`;
     }
 
-    // Redesenha os cartões abertos da mesma rodada (limites e saldo mudam para todos).
+    // Redesenha os cartões abertos do campeonato (limites e saldo mudam para todos).
     function skRedesenhar(jid) {
       const j = jid ? skJogo(jid) : null;
       const camp = j ? String(j.campeonatoId) : campSelecionado();
@@ -5342,18 +5433,31 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       if (r && r.carteira) d.carteira = r.carteira;
     }
 
-    async function skAtivar(payload, jid) {
-      try {
-        const r = await executar("ativarSkill", estado.token, payload);
-        skAplicar(r);
-        if (jid) estado.skSel[jid] = null; else estado.skEsc = false;
-        mostrarMensagem(r.mensagem || "Skill ativada.", "ok");
-      } catch (erro) {}
+    function skMudou(jid) {
       skRedesenhar(jid);
       desenharCarteira(true);
+      atualizarBarra();
     }
 
-    document.addEventListener("click", async e => {
+    // Grava as skills marcadas (chamado por "Salvar palpites"). Devolve o texto do resultado.
+    async function skSalvarLote() {
+      const ops = skOps();
+      if (!ops.length) return { salvas: 0, recusadas: [] };
+      const r = await executar("salvarSkillsLote", estado.token, ops);
+      skAplicar(r);
+      estado.skRasc = {};
+      estado.skSel = {};
+      estado.skEsc = false;
+      return r;
+    }
+
+    function skNomeRecusa(x) {
+      const j = x.jogoId ? skJogo(x.jogoId) : null;
+      const onde = j ? j.mandanteSigla + " x " + j.visitanteSigla : (x.rodada ? "rodada " + x.rodada : "");
+      return (SK[x.skill] ? SK[x.skill].n : "Skill") + (onde ? " em " + onde : "") + " (" + String(x.motivo || "").replace(/\.$/, "").toLowerCase() + ")";
+    }
+
+    document.addEventListener("click", e => {
       const b = e.target.closest("[data-sk]");
       if (b) {
         e.preventDefault();
@@ -5364,17 +5468,21 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
           estado.skSel[jid] = estado.skSel[jid] === k ? null : k;
         } else if (estado.skSel[jid] === k && !skBloqueio(j, k)) {
           const t = estado.skTmp[jid] || {};
-          const payload = { skill: k, jogoId: jid };
-          if (k === "ajuste") payload.alvo = t.alvo === "v" ? "v" : "m";
+          const nova = { skill: k, jogoId: String(jid), custo: skCusto(k, j.campeonatoId, j.rodada) };
+          if (k === "ajuste") nova.alvo = t.alvo === "v" ? "v" : "m";
           if (k === "marcacao") {
             if (!t.alvo) return mostrarMensagem("Escolha o rival da Marcação.", "erro");
-            payload.alvo = t.alvo;
+            nova.alvo = t.alvo;
           }
           if (k === "coringa") {
             if (t.extraM === "" || t.extraV === "" || t.extraM == null || t.extraV == null) return mostrarMensagem("Preencha o segundo palpite do Coringa.", "erro");
-            payload.extraM = t.extraM; payload.extraV = t.extraV;
+            nova.extraM = t.extraM; nova.extraV = t.extraV;
           }
-          return skAtivar(payload, jid);
+          const ch = "j:" + jid;
+          const ent = estado.skRasc[ch] || (estado.skRasc[ch] = { rm: null, at: null });
+          ent.at = nova;
+          estado.skSel[jid] = k;
+          return skMudou(jid);
         } else {
           estado.skSel[jid] = k;
           const p = palpiteSalvo(jid);
@@ -5383,6 +5491,17 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
         atualizarCartoesJogo([jid]);
         return;
       }
+      const ti = e.target.closest("[data-sk-tirar]");
+      if (ti) {
+        e.preventDefault();
+        const jid = ti.dataset.skTirar, ch = "j:" + jid;
+        const ent = estado.skRasc[ch] || (estado.skRasc[ch] = { rm: null, at: null });
+        if (ent.at) ent.at = null;
+        else { const s = skSalva(jid); if (s) ent.rm = s.id; }
+        skLimpaRasc(ch);
+        estado.skSel[jid] = null;
+        return skMudou(jid);
+      }
       if (e.target.closest("[data-sk-esc]")) {
         e.preventDefault();
         const camp = campSelecionado(), rod = skRodadaAtual(camp);
@@ -5390,25 +5509,27 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
         const esc = skEscudo(camp, rod);
         const aberto = Date.now() < skLimiteRodada(camp, rod);
         if (esc || !aberto) { estado.skEsc = !estado.skEsc; return desenharCarteira(); }
-        if (estado.skEsc && skDados().carteira.saldo >= skCusto("escudo", camp, rod)) {
-          return skAtivar({ skill: "escudo", campeonatoId: camp, rodada: rod }, null);
+        if (estado.skEsc && skSaldo() >= skCusto("escudo", camp, rod) && skDados().cfg.desligadas.indexOf("escudo") < 0) {
+          const ch = "e:" + camp + "|" + rod;
+          const ent = estado.skRasc[ch] || (estado.skRasc[ch] = { rm: null, at: null });
+          ent.at = { skill: "escudo", campeonatoId: String(camp), rodada: Number(rod), custo: skCusto("escudo", camp, rod) };
+          estado.skEsc = false;
+          desenharCarteira(true);
+          return atualizarBarra();
         }
         estado.skEsc = !estado.skEsc;
         return desenharCarteira();
       }
-      const rm = e.target.closest("[data-sk-rm]");
-      if (rm) {
+      if (e.target.closest("[data-sk-tirar-esc]")) {
         e.preventDefault();
-        const jid = rm.dataset.j;
-        try {
-          const r = await executar("removerSkill", estado.token, rm.dataset.skRm);
-          skAplicar(r);
-          if (jid) estado.skSel[jid] = null; else estado.skEsc = false;
-          mostrarMensagem(r.mensagem || "Skill retirada.", "ok");
-        } catch (erro) {}
-        skRedesenhar(jid);
+        const camp = campSelecionado(), rod = skRodadaAtual(camp), ch = "e:" + camp + "|" + rod;
+        const ent = estado.skRasc[ch] || (estado.skRasc[ch] = { rm: null, at: null });
+        if (ent.at) ent.at = null;
+        else { const s = skEscudoSalvo(camp, rod); if (s) ent.rm = s.id; }
+        skLimpaRasc(ch);
+        estado.skEsc = false;
         desenharCarteira(true);
-        return;
+        return atualizarBarra();
       }
       if (e.target.closest("#skWal")) {
         estado.skExtAberto = !estado.skExtAberto;
@@ -5424,13 +5545,15 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       if (campo !== "alvo") v = v === "" ? "" : Math.max(0, Math.min(30, Math.floor(Number(v)) || 0));
       const at = skDoJogo(jid);
       if (at && at.skill === estado.skSel[jid]) {
-        // skill já ativa: grava a troca (time, rival ou segundo palpite) sem cobrar de novo
-        const payload = { skill: at.skill, jogoId: jid, alvo: at.alvo, extraM: at.extraM, extraV: at.extraV };
-        payload[campo] = v;
-        if (at.skill === "marcacao" && !payload.alvo) return;
-        if (at.skill === "coringa" && (payload.extraM === "" || payload.extraV === "")) return;
-        skAtivar(payload, jid).then(() => { estado.skSel[jid] = at.skill; atualizarCartoesJogo([jid]); });
-        return;
+        // skill já marcada ou salva: guarda a troca (time, rival ou segundo palpite) para o próximo "Salvar"
+        const ch = "j:" + jid;
+        const ent = estado.skRasc[ch] || (estado.skRasc[ch] = { rm: null, at: null });
+        if (!ent.at) {
+          const s = skSalva(jid);
+          ent.at = { skill: s.skill, jogoId: String(jid), alvo: s.alvo, extraM: s.extraM, extraV: s.extraV, custo: s.custo, upd: true };
+        }
+        ent.at[campo] = v;
+        return skMudou(jid);
       }
       (estado.skTmp[jid] = estado.skTmp[jid] || {})[campo] = v;
     });
@@ -5738,6 +5861,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.45#1 · 19/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.45#2 · 20/12/26</footer>
 </body>
 </html>
