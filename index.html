@@ -627,7 +627,10 @@
     .wal .coin { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1b8, #f5c451 45%, #a9761c); border: 3px solid #ffe08a;
       display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; color: #6b4a0e; flex: none; box-shadow: 0 3px 0 #7a5410; }
     .wal b.saldo { font-size: 30px; font-weight: 900; color: #ffe08a; }
-    .wal .un { color: #f1d9a6; font-size: 13px; }
+    .wal .un { color: #f1d9a6; font-size: 15px; font-weight: 800; }
+    .wal .coin { position: relative; overflow: hidden; } /* NOVO 2.46#3: bola dourada FC */
+    .wal .coin svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .wal .coin b { position: relative; font-size: 17px; letter-spacing: -.5px; color: #4a3208; text-shadow: 0 1px 0 #ffe9a8; }
     .wal .meter { height: 8px; border-radius: 99px; background: #00000066; margin: 6px 0 4px; overflow: hidden; }
     .wal .meter i { display: block; height: 100%; background: linear-gradient(90deg, #f5c451, #ffe08a); transition: width .3s; }
     .wal small { color: #e6cfa0; font-size: 12px; }
@@ -1061,7 +1064,7 @@
             <button type="button" class="admItem" data-ir="avisos"><span>📢</span><span class="admTxt"><b>Avisos</b><small>mural para todos</small></span></button>
             <button type="button" class="admItem" data-ir="titulos"><span>🏅</span><span class="admTxt"><b>Títulos e Hall da Fama</b><small>criar, conceder, mostrar no ranking</small></span></button>
             <button type="button" class="admItem" data-ir="perfis"><span>🎨</span><span class="admTxt"><b>Avatares e músicas</b><small>catálogo do perfil dos membros</small></span></button>
-            <button type="button" class="admItem" data-ir="skills"><span>✨</span><span class="admTxt"><b>Skills e créditos</b><small>ligar por campeonato, custos e saldo</small></span></button>
+            <button type="button" class="admItem" data-ir="skills"><span>✨</span><span class="admTxt"><b>Skills e FC</b><small>ligar por campeonato, custos e saldo</small></span></button>
           </div>
 
           <div class="admGrupo">Ajustes do bolão</div>
@@ -1547,18 +1550,18 @@
 
         <!-- NOVO 2.45#1 -->
         <div class="card oculto" data-adm="skills">
-          <h3>Skills e créditos</h3>
-          <p class="muted">Vale só para este bolão. A carteira começa com o saldo inicial em cada temporada e zera quando ela termina. Os membros ganham créditos ao fechar cada rodada.</p>
+          <h3>Skills e FC</h3>
+          <p class="muted">Vale só para este bolão. A carteira começa com o saldo inicial em cada temporada e zera quando ela termina. Os membros ganham FC ao fechar cada rodada.</p>
           <form id="formSkills">
             <div class="muted" style="margin:10px 0 2px">Campeonatos com skills</div>
             <div id="skCampsAdm"></div>
-            <div class="muted" style="margin:14px 0 2px">Custo de cada skill, em créditos</div>
+            <div class="muted" style="margin:14px 0 2px">Custo de cada skill, em FC</div>
             <div id="skCustosAdm"></div>
             <div class="grade" style="margin-top:12px">
               <label>Saldo inicial <input id="skIni" type="number" min="0" max="15" required></label>
               <label>Saldo máximo <input id="skMax" type="number" min="1" max="99" required></label>
             </div>
-            <button type="submit" class="pequeno">Salvar skills e créditos</button>
+            <button type="submit" class="pequeno">Salvar skills e FC</button>
           </form>
         </div>
 
@@ -5186,6 +5189,11 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
 
     document.querySelectorAll(".dtp").forEach(montarDtp);
 
+    // NOVO 2.46#3: moeda das skills = FC (bola dourada)
+    const BOLA_FC = '<svg viewBox="0 0 100 100"><g fill="#8a5d14" opacity=".35"><polygon points="50,30 69,44 62,66 38,66 31,44"/>' +
+      '<polygon points="50,0 62,8 50,16 38,8"/><polygon points="100,38 92,50 84,40 92,30"/><polygon points="80,96 68,92 72,80 86,84"/>' +
+      '<polygon points="20,96 14,84 28,80 32,92"/><polygon points="0,38 8,30 16,40 8,50"/></g>' +
+      '<g stroke="#8a5d14" stroke-width="2" opacity=".35" fill="none"><path d="M50 30V16M69 44l15-4M62 66l10 14M38 66l-10 14M31 44l-15-4"/></g></svg><b>FC</b>';
     /* ===== NOVO 2.45#1: skills e créditos =====
        1º toque na skill: borda acende e aparece a explicação com exemplo.
        2º toque: ativa (gasta os créditos). Tocar na ativa: opção de tirar até o prazo. */
@@ -5201,7 +5209,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
     const SK = {
       seguro: { n: "Seguro", cor: "#5a2030", d: "Se o jogo valer 0, vale 1.", ex: "Palpite 2x0, deu 0x1: ganha 1 em vez de 0." },
       ajuste: { n: "Ajuste", cor: "#1f5040", d: "Você escolhe um time. Além do seu palpite, o sistema confere mais dois: com 1 gol a mais e com 1 gol a menos para esse time. Vale o que der mais pontos.", ex: "Palpite 2x1 com Ajuste no mandante: valem 2x1, 3x1 e 1x1. Deu 1x1, então vira exato." },
-      escudo: { n: "Escudo", cor: "#1c3c84", d: "Anula todas as Marcações contra você nesta rodada. Não conta no limite de 2.", ex: "Dois rivais te marcaram: os dois perdem os créditos e não ganham nada." },
+      escudo: { n: "Escudo", cor: "#1c3c84", d: "Anula todas as Marcações contra você nesta rodada. Não conta no limite de 2.", ex: "Dois rivais te marcaram: os dois perdem os FC e não ganham nada." },
       dobro: { n: "Dobro", cor: "#6b5a10", mult: 1, d: "Pontos deste jogo em dobro.", ex: "Placar exato vira o dobro; quem acerta só o vencedor também dobra." },
       marcacao: { n: "Marcação", cor: "#5a1f1f", d: "Escolha um rival: se ele fizer 0 neste jogo, você ganha 2.", ex: "O Seguro dele não protege, só o Escudo." },
       coringa: { n: "Coringa", cor: "#3e2470", d: "Dois palpites neste jogo, vale o melhor.", ex: "Palpites 1x0 e 1x1, deu 1x1: vale como exato." },
@@ -5278,7 +5286,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       const rs = skDaRodada(camp, rod);
       if (rs.length >= 2) return "Você já usou as 2 skills desta rodada.";
       if (SK[k].mult && rs.some(s => SK[s.skill] && SK[s.skill].mult)) return "Só 1 multiplicador (Dobro ou Virada) por rodada.";
-      if (skSaldo() < skCusto(k, camp, rod)) return "Créditos insuficientes.";
+      if (skSaldo() < skCusto(k, camp, rod)) return "FC insuficiente.";
       return "";
     }
 
@@ -5328,7 +5336,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       const custo = ativa ? at.custo : skCusto(k, camp, rod);
       const cheio = Number(skDados().cfg.custos[k]) || custo;
       const travado = skFechado(j);
-      let h = `<div class="skExp"><div class="t">${SK[k].n} · ${custo} crédito${custo > 1 ? "s" : ""}${custo < cheio ? " (desconto dos 3 últimos)" : ""}</div>
+      let h = `<div class="skExp"><div class="t">${SK[k].n} · ${custo} FC${custo < cheio ? " (desconto dos 3 últimos)" : ""}</div>
         ${SK[k].d}<div class="ex">Exemplo: ${SK[k].ex}</div>`;
       if (ativa) {
         h += skExtrasHtml(j, k, at, travado);
@@ -5401,16 +5409,16 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
           let acao;
           if (!aberto) acao = `<div class="okk">${e ? "Ativo e travado." : "A rodada já começou."}</div>`;
           else if (e) acao = `<div class="botoes" style="margin-top:8px"><span class="okk" style="align-self:center">${e.pendente ? "Marcado. É gravado quando você tocar em Salvar." : "Ativo."}</span><button type="button" class="secundario pequeno" data-sk-tirar-esc="1">Tirar Escudo</button></div>`;
-          else if (c.saldo < skCusto("escudo", camp, rod)) acao = `<div class="er">Créditos insuficientes.</div>`;
+          else if (c.saldo < skCusto("escudo", camp, rod)) acao = `<div class="er">FC insuficiente.</div>`;
           else acao = `<div class="okk">Toque de novo no Escudo para ativar.</div>`;
-          escudo += estado.skEsc || !aberto ? `<div class="skExp" style="width:100%"><div class="t">Escudo · ${e ? e.custo : skCusto("escudo", camp, rod)} crédito</div>${s.d}<div class="ex">Exemplo: ${s.ex}</div>${acao}</div>` : "";
+          escudo += estado.skEsc || !aberto ? `<div class="skExp" style="width:100%"><div class="t">Escudo · ${e ? e.custo : skCusto("escudo", camp, rod)} FC</div>${s.d}<div class="ex">Exemplo: ${s.ex}</div>${acao}</div>` : "";
         }
       }
       const ext = estado.skExtAberto ? `<div class="card skExt">${(c.extrato || []).map(x =>
         `<div class="linha"><span>${textoSeguro(x.m)}</span><strong class="${x.q < 0 ? "" : "verde"}">${x.q > 0 ? "+" : ""}${x.q}</strong></div>`).join("") || '<div class="muted">Sem movimentos.</div>'}</div>` : "";
       box.innerHTML = `<div class="wal${pulo ? " pop" : ""}" id="skWal" role="button" tabindex="0" aria-label="Minha carteira, toque para ver o extrato">
           <div class="flap"><span>Minha carteira</span><span class="snap"></span></div>
-          <div class="wb"><div class="coin">C</div><div style="flex:1;min-width:0"><b class="saldo">${c.saldo}</b> <span class="un">créditos grátis</span>
+          <div class="wb"><div class="coin" aria-hidden="true">${BOLA_FC}</div><div style="flex:1;min-width:0"><b class="saldo">${c.saldo}</b> <span class="un">FC</span>
             <div class="meter"><i style="width:${pct}%"></i></div><small>${nPend ? nPend + (nPend === 1 ? " skill marcada, falta salvar" : " skills marcadas, falta salvar") : c.saldo + " de " + c.max + " · zera no fim da temporada · toque para ver o extrato"}</small></div></div>
         </div>${ext}
         <div class="skChips">${rod != null ? `<span class="ch">Skills na rodada <b>${usadas}/2</b></span><span class="ch">Multiplicador <b>${mult}/1</b></span>` : ""}
@@ -5603,7 +5611,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
         const r = await executar("salvarConfigSkills", estado.token, cfg);
         await atualizarDadosSemBloqueio();
         skPreencherAdm();
-        mostrarMensagem(r.mensagem || "Skills e créditos salvos.", "ok");
+        mostrarMensagem(r.mensagem || "Skills e FC salvos.", "ok");
       } catch (erro) {}
     });
 
@@ -5623,7 +5631,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       perfis: { t: "🎨 Avatares e músicas" },
       regras: { t: "⏱️ Regras de palpite" },
       backup: { t: "💾 Backup" },
-      skills: { t: "✨ Skills e créditos" }, // NOVO 2.45#1
+      skills: { t: "✨ Skills e FC" }, // NOVO 2.45#1
       boloes: { t: "🗂️ Bolões", abas: [["lista", "Bolões"], ["novo", "Novo bolão"]] } // NOVO 2.44#1
     };
 
