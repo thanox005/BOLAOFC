@@ -643,6 +643,44 @@
     .skExt .linha { padding: 6px 0; }
     .skTag { display: inline-block; border: 1px solid var(--borda); border-radius: 999px; padding: 1px 8px; font-size: 12px; margin-left: 6px; color: var(--suave); }
     @media (prefers-reduced-motion: reduce) { .sk { transition: none; } .wal.pop .coin { animation: none; } .wal .meter i { transition: none; } }
+    /* NOVO 2.47#1: Copa P2P */
+    .p2pTopo { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .p2pTopo h2 { margin: 0; font-size: 20px; }
+    .p2pFc { text-align: right; font-size: 12px; color: var(--suave); }
+    .p2pFc b { display: block; font-size: 20px; color: var(--verde); }
+    .p2pStatus { font-weight: 700; }
+    .p2pStatus.aberta { background: var(--verde); color: var(--on); }
+    .p2pPodio { display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: end; gap: 8px; text-align: center; margin-top: 6px; }
+    .p2pPodio div { overflow-wrap: anywhere; background: var(--painel2); border: 1px solid var(--borda); border-radius: 12px; padding: 10px 4px; font-size: 13px; }
+    .p2pPodio .ouro { border-color: var(--verde); padding: 16px 4px; }
+    .p2pPodio b { display: block; font-size: 22px; }
+    .p2pTimes { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 10px 0; }
+    .p2pTime { min-width: 0; overflow-wrap: anywhere; position: relative; display: grid; gap: 2px; justify-items: center; padding: 8px 4px; border-radius: 12px;
+      background: var(--painel2); color: var(--texto); border: 1px solid var(--borda); font-size: 12px; text-align: center; }
+    .p2pTime img.escudo { width: 30px; height: 30px; margin: 0; }
+    .p2pTime small { color: var(--suave); font-size: 11px; }
+    .p2pTime.sel { border-color: var(--verde); box-shadow: 0 0 0 2px var(--verde) inset; }
+    .p2pTime.semJogo { opacity: .55; }
+    .p2pTime .ord { position: absolute; top: 4px; left: 6px; font-weight: 800; color: var(--verde); }
+    .p2pTime .tit { position: absolute; top: 2px; right: 5px; }
+    .p2pEsc { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+    .p2pEsc button { display: inline-flex; gap: 6px; align-items: center; }
+    .p2pChave { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+    .p2pCol { display: grid; align-content: start; gap: 10px; }
+    .p2pCol > .muted { text-align: center; font-weight: 700; }
+    .p2pJogo { background: var(--painel2); border: 1px solid var(--borda); border-radius: 12px; padding: 8px; font-size: 13px; }
+    .p2pJogo.repescagem { border-style: dashed; }
+    .p2pJogo .rot { font-size: 11px; color: var(--suave); margin-bottom: 4px; }
+    .p2pLado { display: flex; justify-content: space-between; gap: 8px; padding: 4px 2px; border-radius: 8px; }
+    .p2pLado > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* NOVO 2.47#2 */
+    .p2pLado.venceu { color: var(--verde); font-weight: 800; }
+    .p2pLado.perdeu { opacity: .6; }
+    .p2pLado .seed { display: inline-block; min-width: 20px; color: var(--suave); font-weight: 400; }
+    .p2pCalc { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    .p2pCalc td { padding: 3px 2px; border-top: 1px solid var(--borda); }
+    .p2pCalc td:last-child { text-align: right; font-weight: 700; }
+    .p2pRes { display: inline-block; min-width: 18px; text-align: center; border-radius: 5px; font-weight: 800; }
+    .p2pRes.V { color: var(--verde); } .p2pRes.D { color: var(--vermelho); }
   </style>
 </head>
 
@@ -994,34 +1032,9 @@
       </section>
 
       <!-- ADMINISTRAÇÃO -->
+      <!-- NOVO 2.47#1: Copa P2P -->
       <section id="painelP2p" class="painelAba oculto">
-        <div class="card" style="text-align:center;padding:26px 18px">
-          <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true" style="margin:0 auto 6px;display:block">
-            <circle cx="60" cy="60" r="56" fill="var(--painel2)" stroke="var(--borda)" stroke-width="2"/>
-            <path d="M40 30h40v22c0 13-9 23-20 23s-20-10-20-23V30z" fill="var(--verde)"/>
-            <path d="M40 38H30c0 12 6 18 12 19M80 38h10c0 12-6 18-12 19" fill="none" stroke="var(--verde)" stroke-width="5" stroke-linecap="round"/>
-            <rect x="54" y="75" width="12" height="13" fill="var(--verde)"/>
-            <rect x="42" y="88" width="36" height="8" rx="3" fill="var(--verde)"/>
-          </svg>
-          <div class="tag" style="margin-bottom:10px">EM BREVE</div>
-          <h2 style="margin:4px 0">Campeonato P2P</h2>
-          <p class="muted" style="margin:0 auto;max-width:420px">
-            Um campeonato de jogadores, em que cada participante monta um time com times do Brasileirão.
-          </p>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-top:0">Como vai funcionar</h3>
-          <div class="linha" style="padding:8px 0"><span>👥 Grupos de 4 jogadores</span></div>
-          <div class="linha" style="padding:8px 0"><span>⚽ Cada um escolhe seus times do Brasileirão</span></div>
-          <div class="linha" style="padding:8px 0"><span>🙈 Os confrontos ficam ocultos até o bloqueio</span></div>
-          <div class="linha" style="padding:8px 0"><span>🔁 Troca de titular antes de cada fase</span></div>
-          <div class="linha" style="padding:8px 0"><span>🥊 Repescagem entre os eliminados</span></div>
-        </div>
-
-        <div class="card" style="text-align:center">
-          <div class="muted">Mais detalhes em breve.</div>
-        </div>
+        <div id="p2pBox"><div class="vazio">Carregando a Copa P2P...</div></div>
       </section>
 
       <section id="painelAdmin" class="painelAba oculto">
@@ -1065,6 +1078,7 @@
             <button type="button" class="admItem" data-ir="titulos"><span>🏅</span><span class="admTxt"><b>Títulos e Hall da Fama</b><small>criar, conceder, mostrar no ranking</small></span></button>
             <button type="button" class="admItem" data-ir="perfis"><span>🎨</span><span class="admTxt"><b>Avatares e músicas</b><small>catálogo do perfil dos membros</small></span></button>
             <button type="button" class="admItem" data-ir="skills"><span>✨</span><span class="admTxt"><b>Skills e FC</b><small>ligar por campeonato, custos e saldo</small></span></button>
+            <button type="button" class="admItem" data-ir="p2p"><span>🎮</span><span class="admTxt"><b>Copa P2P</b><small>chave, desempate e configuração</small></span><span class="admBadge alerta oculto" id="badgeP2p"></span></button>
           </div>
 
           <div class="admGrupo">Ajustes do bolão</div>
@@ -1562,6 +1576,28 @@
               <label>Saldo máximo <input id="skMax" type="number" min="1" max="99" required></label>
             </div>
             <button type="submit" class="pequeno">Salvar skills e FC</button>
+          </form>
+        </div>
+
+        <!-- NOVO 2.47#1: Copa P2P -->
+        <div class="oculto" data-adm="p2p" data-sub="copas">
+          <div id="p2pAdmBox"><div class="vazio">Carregando...</div></div>
+        </div>
+        <div class="card oculto" data-adm="p2p" data-sub="config">
+          <h3>Configurar a Copa P2P</h3>
+          <p class="muted">A Copa usa a carteira de FC: ligue Skills e FC no campeonato antes. A Copa #1 (rodadas 1 a 5) usa o ranking final do campeonato de origem e é grátis. Depois, uma Copa abre sozinha a cada 5 rodadas com o top 4 do ciclo.</p>
+          <form id="formP2pCfg">
+            <label>Campeonato da Copa
+              <select id="p2pCfgCamp"></select>
+            </label>
+            <label>Origem da Copa #1 (ranking final)
+              <select id="p2pCfgOrigem"></select>
+            </label>
+            <label>Última rodada com Copa
+              <input id="p2pCfgUltima" type="number" min="5" max="99" required>
+            </label>
+            <div class="muted" id="p2pCfgFc" style="margin:4px 0 10px"></div>
+            <button type="submit" class="pequeno">Salvar Copa P2P</button>
           </form>
         </div>
 
@@ -3477,6 +3513,7 @@
       const painel = $("painel" + nome.charAt(0).toUpperCase() + nome.slice(1));
       if (painel) painel.classList.remove("oculto");
       if (nome === "admin") abrirAdm("");
+      if (nome === "p2p") p2pCarregar("membro"); // NOVO 2.47#1
 
       document.querySelectorAll(".abaBotao").forEach(b =>
         b.classList.toggle("ativa", b.dataset.aba === nome));
@@ -4968,6 +5005,15 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
     $("modalAcessos").addEventListener("click", e => {
       if (e.target === $("modalAcessos")) $("modalAcessos").classList.add("oculto");
     });
+    // NOVO 2.47#2: Esc fecha as janelas; o aviso de segurança também fecha tocando fora
+    $("modalSeguranca").addEventListener("click", e => {
+      if (e.target === $("modalSeguranca")) $("modalSeguranca").classList.add("oculto");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      ["modalAcessos", "modalSeguranca"].forEach(id => $(id).classList.add("oculto"));
+      if (estado.skExtAberto) { estado.skExtAberto = false; desenharCarteira(); }
+    });
 
     /* ===== Modo print do ranking ===== */
     let imgPrint = null;
@@ -5542,6 +5588,9 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       if (e.target.closest("#skWal")) {
         estado.skExtAberto = !estado.skExtAberto;
         desenharCarteira();
+      } else if (estado.skExtAberto && !e.target.closest(".skExt")) { // NOVO 2.47#2: tocar fora fecha o extrato
+        estado.skExtAberto = false;
+        desenharCarteira();
       }
     });
 
@@ -5632,6 +5681,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       regras: { t: "⏱️ Regras de palpite" },
       backup: { t: "💾 Backup" },
       skills: { t: "✨ Skills e FC" }, // NOVO 2.45#1
+      p2p: { t: "🎮 Copa P2P", abas: [["copas", "Copas"], ["config", "Configurar"]] }, // NOVO 2.47#1
       boloes: { t: "🗂️ Bolões", abas: [["lista", "Bolões"], ["novo", "Novo bolão"]] } // NOVO 2.44#1
     };
 
@@ -5653,6 +5703,7 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       $("admAbas").dataset.tela = tela;
       if (tela === "backup") atualizarStatusBackup();
       if (tela === "skills") skPreencherAdm(); // NOVO 2.45#1
+      if (tela === "p2p") p2pCarregar(sub === "config" ? "cfg" : "adm"); // NOVO 2.47#1
       if (tela === "boloes" && sub === "lista") carregarBoloes(); // NOVO 2.44#1
       if (tela === "membros" && sub === "acessos") atualizarAcessos();
       window.scrollTo({ top: 0 });
@@ -5676,6 +5727,8 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       marcar("badgeRes", nRes, nRes + (nRes === 1 ? " jogo" : " jogos"));
       marcar("badgePend", nPend, String(nPend));
       marcar("badgePag", nPag, nPag + (nPag === 1 ? " pendente" : " pendentes"));
+      const nP2p = Number(d.p2pPendencias) || 0; // NOVO 2.47#1
+      marcar("badgeP2p", nP2p, nP2p + (nP2p === 1 ? " para decidir" : " para decidir"));
       const cod = (d.config && d.config.convite) || "";
       const nomeB = (d.config && d.config.bolao && d.config.bolao.nome) || cod; // ALTERADO 2.44#1
       $("admBolao").textContent = nomeB ? "Bolão: " + nomeB : "Bolão";
@@ -5850,6 +5903,258 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       } catch (erro) {}
     });
 
+
+    /* ===== NOVO 2.47#1: Copa P2P ===== */
+    const P2P = { dados: null, copaId: "", sel: null, abertos: {}, modo: "membro", pedido: 0 };
+    const P2P_REGRAS = `<details class="card"><summary style="cursor:pointer;font-weight:700">📖 Regras da Copa P2P</summary>
+      <div class="linha"><span>👥 4 jogadores: o top 4 do ranking das 5 rodadas anteriores (a Copa #1 usa o ranking final da temporada passada)</span></div>
+      <div class="linha"><span>⚽ Escale 3 times do campeonato até o prazo da 1ª fase. Eles ficam 🔒 travados até o fim da Copa</span></div>
+      <div class="linha"><span>⭐ O 1º escolhido vira titular (vale x3). O titular pode mudar a cada fase</span></div>
+      <div class="linha"><span>⚔️ Se 2 times seus se enfrentarem, cada um conta separado (vitória + derrota ou empate + empate)</span></div>
+      <div class="linha"><span>🧮 Vitória 3, empate 1, derrota −1. Time sem jogo vale 0</span></div>
+      <div class="linha"><span>🙈 As escalações ficam ocultas até o prazo, que é o mesmo dos palpites da rodada</span></div>
+      <div class="linha"><span>🎲 Quem não escalar até o prazo da 1ª fase ganha times sorteados para a Copa toda (e completa o que faltar)</span></div>
+      <div class="linha"><span>🥊 1º x 4º e 2º x 3º. Quem perde uma vez vai para a repescagem, quem perde duas sai</span></div>
+      <div class="linha"><span>🏁 Final: se o invicto perder, tem Final decisiva na rodada seguinte</span></div>
+      <div class="linha"><span>⚖️ Desempate: pontos, saldo de gols (sem x3), gols feitos, melhor no ranking da vaga e, por último, o admin</span></div>
+      <div class="linha"><span>💰 Entrada 1 FC (pode ficar devendo até −1). Campeão +3 FC, vice +1 FC</span></div>
+    </details>`;
+
+    function p2pData(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(/\./g, "") +
+        " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    // modo: "membro" (aba Copa P2P), "adm" (admin > Copas), "cfg" (admin > Configurar)
+    async function p2pCarregar(modo, copaId) {
+      if (!estado.token) return;
+      P2P.modo = modo || P2P.modo;
+      if (copaId !== undefined) P2P.copaId = copaId;
+      const box = P2P.modo === "membro" ? $("p2pBox") : $("p2pAdmBox");
+      const pedido = ++P2P.pedido;
+      if (!P2P.dados && box) box.innerHTML = '<div class="vazio">Carregando a Copa P2P...</div>';
+      try {
+        const d = await chamarServidor("p2pDados", estado.token, P2P.copaId || "");
+        if (pedido !== P2P.pedido) return;
+        const mudouCopa = !P2P.dados || !P2P.dados.copa || !d.copa || P2P.dados.copa.id !== d.copa.id;
+        P2P.dados = d;
+        if (mudouCopa || !P2P.sel) p2pIniciarSel();
+        p2pDesenhar();
+      } catch (erro) {
+        if (box) box.innerHTML = `<div class="card vazio">${textoSeguro(erro.message || erro)}</div>`;
+      }
+    }
+
+    function p2pIniciarSel() {
+      const eu = P2P.dados && P2P.dados.copa && P2P.dados.copa.eu;
+      P2P.sel = eu ? { times: (eu.times || []).slice(), titular: eu.titular || "" } : { times: [], titular: "" };
+    }
+
+    function p2pDesenhar() {
+      const d = P2P.dados;
+      if (!d) return;
+      const admin = estado.usuario && estado.usuario.perfil === "ADMIN";
+      if (P2P.modo === "cfg") { p2pPreencherCfg(); return; }
+      const box = P2P.modo === "membro" ? $("p2pBox") : $("p2pAdmBox");
+      if (!box) return;
+      if (!d.cfg.camp && !d.copas.length) {
+        box.innerHTML = `<div class="card" style="text-align:center;padding:24px 16px">
+            <div style="font-size:44px">🏆</div><h2 style="margin:6px 0">Copa P2P</h2>
+            <p class="muted" style="margin:0">A Copa ainda não foi ligada neste bolão.${admin ? " Ligue em Admin › Copa P2P › Configurar." : ""}</p></div>` + P2P_REGRAS;
+        return;
+      }
+      const c = d.copa;
+      if (!c) {
+        box.innerHTML = `<div class="card" style="text-align:center;padding:24px 16px">
+            <div style="font-size:44px">🏆</div><h2 style="margin:6px 0">Copa P2P</h2>
+            <p class="muted" style="margin:0">A próxima Copa abre sozinha quando fechar a rodada 5, 10, 15… (${textoSeguro(d.cfg.campNome)}).</p></div>` + P2P_REGRAS;
+        return;
+      }
+      const stTxt = { ABERTA: "Em andamento", ENCERRADA: "Encerrada", CANCELADA: "Cancelada" }[c.status] || c.status;
+      const outras = d.copas.length > 1 ? `<div class="chips" style="margin-top:10px">${d.copas.map(x =>
+        `<button type="button" class="chip${x.id === c.id ? " ativa" : ""}" data-p2pcopa="${textoSeguro(x.id)}">#${x.numero}${x.souJogador ? " ⭐" : ""}${x.status === "CANCELADA" ? " ✖" : ""}</button>`).join("")}</div>` : "";
+      let h = `<div class="card">
+          <div class="p2pTopo">
+            <div><h2>🏆 Copa P2P #${c.numero}</h2>
+              <div class="muted">Rodadas ${c.rodadaIni} a ${c.rodadaFim} · ${c.gratis ? "entrada grátis" : "entrada " + c.entrada + " FC"}</div>
+              <span class="tag p2pStatus${c.status === "ABERTA" ? " aberta" : ""}" style="margin-top:6px">${stTxt}</span></div>
+            ${d.saldo !== null && d.saldo !== undefined ? `<div class="p2pFc">Seu FC<b>${d.saldo}</b></div>` : ""}
+          </div>${outras}
+        </div>`;
+      if (c.podio.campeao) {
+        h += `<div class="card"><h3 style="margin-top:0">Pódio</h3><div class="p2pPodio">
+            <div><b>🥈</b>${textoSeguro(c.podio.vice)}<br><small class="muted">+${d.cfg.vice} FC</small></div>
+            <div class="ouro"><b>🏆</b><strong>${textoSeguro(c.podio.campeao)}</strong><br><small class="muted">+${d.cfg.premio} FC</small></div>
+            <div><b>🥉</b>${textoSeguro(c.podio.terceiro)}</div></div>
+            ${c.podio.quarto ? `<div class="muted" style="text-align:center;margin-top:8px">4º ${textoSeguro(c.podio.quarto)}</div>` : ""}</div>`;
+      }
+      if (c.eu && P2P.modo === "membro") h += p2pHtmlEscalacao(c);
+      h += p2pHtmlChave(c, admin && P2P.modo === "adm");
+      h += `<div class="card"><h3 style="margin-top:0">Jogadores</h3>${c.jogadores.map(j => `<div class="linha" style="padding:8px 0">
+          <span><span class="tag">${j.seed}º</span> ${textoSeguro(j.nome)}${j.fora ? ` <span class="muted">· ${j.fora}º lugar</span>` : ""}</span>
+          <span class="muted">${j.pts} pts · ${j.ex} exatos na vaga</span></div>`).join("")}</div>`;
+      if (admin && P2P.modo === "adm" && c.status === "ABERTA") {
+        h += `<div class="card"><h3 style="margin-top:0">Cancelar esta Copa</h3>
+          <p class="muted">A entrada volta para a carteira dos 4 jogadores e a Copa some da tela dos membros.</p>
+          <button type="button" class="pequeno secundario" id="p2pCancelar">Cancelar Copa #${c.numero}</button></div>`;
+      }
+      h += P2P_REGRAS;
+      box.innerHTML = h;
+    }
+
+    function p2pHtmlEscalacao(c) {
+      const eu = c.eu;
+      if (!eu.podeEscalar) {
+        const msg = c.status !== "ABERTA" ? "Esta Copa terminou." : !eu.vivo ? "Você saiu desta Copa. Na próxima tem mais!" : "Os prazos desta Copa já fecharam.";
+        return `<div class="card"><h3 style="margin-top:0">Minha escalação</h3><p class="muted" style="margin:0">${msg}</p></div>`;
+      }
+      const fase = c.fases[eu.fase - 1];
+      const sel = P2P.sel;
+      const nomeT = id => { const t = c.timesFase.find(x => x.id === id); return t ? (t.sigla || t.nome) : id; };
+      const escolhidos = sel.times.length ? sel.times.map(id => `<button type="button" class="chip${id === sel.titular ? " ativa" : ""}" data-p2ptit="${textoSeguro(id)}">${id === sel.titular ? "⭐" : "☆"} ${textoSeguro(nomeT(id))}</button>`).join("")
+        : '<span class="muted">Toque em até 3 times abaixo. O 1º vira o titular. Eles ficam travados até o fim da Copa.</span>';
+      const aviso = eu.travado ? '<div class="muted" style="font-size:12px;margin-top:4px">🔒 Seus times estão travados desde a 1ª fase. Toque num deles para ser o titular desta fase.</div>'
+        : '<div class="muted" style="font-size:12px;margin-top:4px">🔒 No prazo desta fase os 3 times travam até o fim da Copa. Depois, só o titular muda.</div>';
+      const salvo = eu.times.length ? `Salva: ${eu.times.map(id => (id === eu.titular ? "⭐" : "") + textoSeguro(nomeT(id))).join(", ")}${eu.salvaNaFase && eu.salvaNaFase < eu.fase ? " (vem da fase " + eu.salvaNaFase + ")" : ""}` : "Nada salvo ainda: no prazo o sistema sorteia.";
+      const mudou = sel.times.join() !== eu.times.join() || sel.titular !== eu.titular;
+      return `<div class="card"><h3 style="margin-top:0">Minha escalação · fase ${eu.fase}</h3>
+          <div class="muted">Rodada ${fase.rodada}${fase.limite ? " · fecha " + textoSeguro(p2pData(fase.limite)) : " · jogos ainda não cadastrados"}</div>
+          <div class="p2pEsc">${escolhidos}</div>${aviso}
+          <div class="muted" style="font-size:12px">Toque na estrela para trocar o titular (vale x3). ${salvo}</div>
+          <div class="p2pTimes">${c.timesFase.map(t => {
+            const i = sel.times.indexOf(t.id);
+            return `<button type="button" class="p2pTime${i >= 0 ? " sel" : ""}${t.jogo ? "" : " semJogo"}" data-p2ptime="${textoSeguro(t.id)}">
+              ${i >= 0 ? `<span class="ord">${i + 1}</span>` : ""}${t.id === sel.titular ? '<span class="tit">⭐</span>' : ""}
+              ${escudoHtml(t.escudo) || '<span style="font-size:22px">🛡️</span>'}<strong>${textoSeguro(t.sigla || t.nome)}</strong>
+              <small>${t.jogo ? textoSeguro(t.jogo) : "sem jogo"}</small></button>`;
+          }).join("")}</div>
+          <button type="button" id="p2pSalvarEsc" ${sel.times.length && mudou ? "" : "disabled"}>Salvar escalação</button>
+        </div>`;
+    }
+
+    function p2pHtmlLado(l, p, revela) {
+      if (!l) return `<div class="p2pLado perdeu"><span class="muted">a definir</span></div>`;
+      const cls = p.decidida ? (p.vencedor === l.id ? " venceu" : " perdeu") : "";
+      const pts = revela && l.pts !== null ? l.pts : p.a && p.b && !revela ? "🙈" : "–";
+      return `<div class="p2pLado${cls}"><span><span class="seed">${l.seed}º</span>${textoSeguro(l.nome)}${p.decidida && p.vencedor === l.id ? " ✓" : ""}</span><span>${pts}</span></div>`;
+    }
+
+    function p2pHtmlCalc(l) {
+      if (!l || !l.linhas) return "";
+      return `<table class="p2pCalc"><tr><td colspan="3"><strong>${textoSeguro(l.nome)}</strong></td></tr>${l.linhas.map(x => `<tr>
+          <td>${x.tit ? "⭐" : ""}${textoSeguro(x.sigla || x.nome)}</td><td class="muted">${textoSeguro(x.placar)}</td>
+          <td><span class="p2pRes ${x.res}">${x.res === "-" ? "" : textoSeguro(x.res)}</span> ${x.aberto ? "…" : (x.pts > 0 ? "+" : "") + x.pts}</td></tr>`).join("")}
+        <tr><td colspan="2" class="muted">Total · saldo ${l.saldo > 0 ? "+" : ""}${l.saldo} · gols ${l.gols}</td><td>${l.pts}</td></tr></table>`;
+    }
+
+    function p2pHtmlChave(c, admin) {
+      const cols = [1, 2, 3, 4, 5].map(f => {
+        const ps = c.partidas.filter(p => p.f === f);
+        if (!ps.length && f === 5 && !c.podio.campeao && c.status === "ABERTA") { // NOVO 2.47#3: esqueleto completo da chave
+          return `<div class="p2pCol"><div class="muted">Fase 5 · R${c.fases[4].rodada}</div><div class="p2pJogo" style="opacity:.6">
+              <div class="rot">Final decisiva</div><div class="muted" style="font-size:12px">Só acontece se quem veio da repescagem vencer a Final.</div></div></div>`;
+        }
+        if (!ps.length) return "";
+        const fase = c.fases[f - 1];
+        return `<div class="p2pCol"><div class="muted">Fase ${f} · R${fase.rodada}</div>${ps.map(p => {
+          const revela = p.revelada;
+          const aberto = !!P2P.abertos[c.id + p.id];
+          let info = "";
+          if (p.decidida && p.criterio && p.criterio !== "pontos") info = `<div class="muted" style="font-size:11px">desempate: ${textoSeguro(p.criterio)}</div>`;
+          else if (p.aguardandoAdmin) info = `<div style="font-size:11px;color:var(--vermelho)">empate em tudo: admin decide</div>`;
+          else if (p.a && p.b && !p.decidida) info = `<div class="muted" style="font-size:11px">${revela ? (p.completa ? "" : "rodada em andamento") : "🙈 oculto até o prazo"}</div>`;
+          const botoesAdm = admin && p.aguardandoAdmin ? `<div class="botoes" style="margin-top:6px">${[p.a, p.b].map(l =>
+            `<button type="button" class="pequeno" data-p2pdecide="${p.id}" data-p2pvenc="${textoSeguro(l.id)}">Vence ${textoSeguro(l.nome)}</button>`).join("")}</div>` : "";
+          const podeVer = revela && p.a && p.b && p.a.linhas;
+          return `<div class="p2pJogo${p.id === "LB" || p.id === "SF" ? " repescagem" : ""}">
+              <div class="rot">${textoSeguro(p.rot)}</div>
+              ${p2pHtmlLado(p.a, p, revela)}${p2pHtmlLado(p.b, p, revela)}${info}${botoesAdm}
+              ${podeVer ? `<button type="button" class="secundario pequeno" style="margin-top:6px;width:100%" data-p2pcalc="${p.id}">${aberto ? "Esconder cálculo" : "Ver cálculo"}</button>` : ""}
+              ${podeVer && aberto ? p2pHtmlCalc(p.a) + p2pHtmlCalc(p.b) : ""}
+            </div>`;
+        }).join("")}</div>`;
+      }).join("");
+      return `<div class="card"><h3 style="margin-top:0">Chave</h3>
+          <div class="muted" style="margin:-4px 0 8px;font-size:12px">Contorno tracejado = repescagem. Arraste para o lado para ver as fases.</div>
+          <div class="p2pChave">${cols}</div></div>`;
+    }
+
+    function p2pPreencherCfg() {
+      const d = P2P.dados;
+      const camps = ((estado.dados && estado.dados.campeonatos) || []);
+      const skCamps = (skDados().cfg && skDados().cfg.camps) || [];
+      const abertos = camps.filter(c => c.status !== "encerrado");
+      $("p2pCfgCamp").innerHTML = `<option value="">Desligada</option>` + abertos.map(c =>
+        `<option value="${textoSeguro(c.id)}"${skCamps.indexOf(String(c.id)) < 0 ? " disabled" : ""}>${textoSeguro(c.nome)}${skCamps.indexOf(String(c.id)) < 0 ? " (sem Skills e FC)" : ""}</option>`).join("");
+      $("p2pCfgOrigem").innerHTML = `<option value="">Sem Copa #1</option>` + camps.map(c =>
+        `<option value="${textoSeguro(c.id)}">${textoSeguro(c.nome)}${c.status === "encerrado" ? " (encerrado)" : ""}</option>`).join("");
+      $("p2pCfgCamp").value = d ? d.cfg.camp : "";
+      $("p2pCfgOrigem").value = d ? d.cfg.origem : "";
+      $("p2pCfgUltima").value = d ? d.cfg.ultimaRodada : 35;
+      if (d) $("p2pCfgFc").textContent = `Entrada ${d.cfg.entrada} FC (pode ficar devendo até −${d.cfg.fiado}) · campeão +${d.cfg.premio} FC · vice +${d.cfg.vice} FC.`;
+    }
+
+    $("formP2pCfg").addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        const r = await executar("p2pSalvarConfig", estado.token, {
+          camp: $("p2pCfgCamp").value, origem: $("p2pCfgOrigem").value, ultimaRodada: Number($("p2pCfgUltima").value)
+        });
+        mostrarMensagem(r.mensagem || "Copa P2P salva.", "ok");
+        P2P.dados = null;
+        await p2pCarregar("cfg");
+      } catch (erro) {}
+    });
+
+    document.addEventListener("click", async e => {
+      const alvo = e.target.closest("[data-p2pcopa],[data-p2ptime],[data-p2ptit],[data-p2pcalc],[data-p2pdecide],#p2pSalvarEsc,#p2pCancelar");
+      if (!alvo || !P2P.dados) return;
+      const c = P2P.dados.copa;
+      if (alvo.dataset.p2pcopa) { P2P.sel = null; P2P.dados.copa = null; p2pCarregar(P2P.modo, alvo.dataset.p2pcopa); return; }
+      if (alvo.dataset.p2pcalc) { P2P.abertos[c.id + alvo.dataset.p2pcalc] = !P2P.abertos[c.id + alvo.dataset.p2pcalc]; p2pDesenhar(); return; }
+      if (alvo.dataset.p2ptime && c.eu && c.eu.travado) { P2P.sel.titular = alvo.dataset.p2ptime; p2pDesenhar(); return; } // NOVO 2.47#4
+      if (alvo.dataset.p2ptime) {
+        const id = alvo.dataset.p2ptime, sel = P2P.sel, i = sel.times.indexOf(id);
+        if (i >= 0) { sel.times.splice(i, 1); if (sel.titular === id) sel.titular = sel.times[0] || ""; }
+        else if (sel.times.length < 3) { sel.times.push(id); if (!sel.titular) sel.titular = id; }
+        else { mostrarMensagem("Já tem 3 times. Toque num escolhido para tirar.", "erro"); return; }
+        p2pDesenhar(); return;
+      }
+      if (alvo.dataset.p2ptit) { P2P.sel.titular = alvo.dataset.p2ptit; p2pDesenhar(); return; }
+      if (alvo.id === "p2pSalvarEsc") {
+        alvo.disabled = true;
+        try {
+          const r = await executar("p2pEscalar", estado.token, c.id, P2P.sel.times, P2P.sel.titular);
+          mostrarMensagem(r.mensagem || "Escalação salva.", "ok");
+          await p2pCarregar(P2P.modo);
+          p2pIniciarSel(); p2pDesenhar();
+        } catch (erro) { alvo.disabled = false; }
+        return;
+      }
+      if (alvo.dataset.p2pdecide) {
+        const nome = alvo.textContent.replace("Vence ", "");
+        if (!confirm("Confirmar " + nome + " como vencedor deste confronto?")) return;
+        try {
+          const r = await executar("p2pDecidir", estado.token, c.id, alvo.dataset.p2pdecide, alvo.dataset.p2pvenc);
+          mostrarMensagem(r.mensagem || "Decisão salva.", "ok");
+          await p2pCarregar("adm");
+        } catch (erro) {}
+        return;
+      }
+      if (alvo.id === "p2pCancelar") {
+        if (!confirm("Cancelar a Copa #" + c.numero + "? A entrada volta para os 4 jogadores.")) return;
+        try {
+          const r = await executar("p2pCancelar", estado.token, c.id);
+          mostrarMensagem(r.mensagem || "Copa cancelada.", "ok");
+          await p2pCarregar("adm");
+          atualizarDadosSemBloqueio().catch(() => {});
+        } catch (erro) {}
+      }
+    });
+
     (async function iniciar() {
       if (CONVITE_URL) { // ALTERADO 2.44#1: link de convite escolhe o bolão
         try { await reconhecerBolao(CONVITE_URL); } catch (e) { /* convite errado ou sem internet: segue */ }
@@ -5869,6 +6174,6 @@ vitoria|Vitória|#e31b23|#140b0c|#ffffff`.split("\n").forEach(l => {
       });
     }
   </script>
-  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.45#2 · 20/12/26</footer>
+  <footer id="versaoApp" class="muted" style="text-align:center;font-size:12px;padding:18px 0 28px">V2.47#4 · 22/12/26</footer>
 </body>
 </html>
